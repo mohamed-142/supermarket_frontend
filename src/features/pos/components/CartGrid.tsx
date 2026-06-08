@@ -10,7 +10,7 @@ interface Props {
 
 /**
  * Read-only cart grid — quantity/discount/removal happen exclusively through
- * keyboard shortcuts (F3/Delete) per the keyboard-first workflow, so rows
+ * keyboard shortcuts (F4/Delete) per the keyboard-first workflow, so rows
  * carry no inline buttons. Clicking a row only moves keyboard selection.
  */
 export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {

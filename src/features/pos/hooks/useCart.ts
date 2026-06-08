@@ -14,7 +14,7 @@ let heldSaleSeq = 1;
 
 /**
  * Owns all cart state for the POS screen: line items, the keyboard-selected
- * row (for UP/DOWN/F3/Delete), and an in-memory held-sales stack (F6).
+ * row (for UP/DOWN/F4/Delete), and an in-memory held-sales stack (F6).
  * There is no backend "hold sale" endpoint — holds are session-local.
  */
 export function useCart() {
@@ -83,17 +83,14 @@ export function useCart() {
   }, [items]);
 
   const resumeHeld = useCallback((heldId: number): HeldSale | null => {
-    let resumed: HeldSale | null = null;
-    setHeldSales((prev) => {
-      resumed = prev.find((h) => h.id === heldId) ?? null;
-      return prev.filter((h) => h.id !== heldId);
-    });
+    const resumed = heldSales.find((h) => h.id === heldId) ?? null;
     if (resumed) {
+      setHeldSales((prev) => prev.filter((h) => h.id !== heldId));
       setItems(resumed.items);
       setSelectedIndex(-1);
     }
     return resumed;
-  }, []);
+  }, [heldSales]);
 
   return {
     items,

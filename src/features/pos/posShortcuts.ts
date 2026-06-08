@@ -1,12 +1,13 @@
 /** Centralized shortcut key combos for the POS screen — single source of truth for bindings and hint UIs. */
 export const POS_SHORTCUTS = {
-  FOCUS_BARCODE: 'F1',
-  PRODUCT_SEARCH: 'F2',
-  EDIT_QUANTITY: 'F3',
+  FOCUS_BARCODE: 'F2',
+  PRODUCT_SEARCH: 'F3',
+  EDIT_QUANTITY: 'F4',
   APPLY_DISCOUNT: 'F5',
   HOLD_SALE: 'F6',
   PAYMENT_METHOD: 'F9',
   COMPLETE_SALE: 'F10',
+  PRICE_CHECK: 'F11',
   DELETE_LINE: 'Delete',
   NAV_UP: 'ArrowUp',
   NAV_DOWN: 'ArrowDown',
@@ -30,4 +31,5 @@ export const POS_SHORTCUT_HINTS: ShortcutHint[] = [
   { combo: POS_SHORTCUTS.COMPLETE_SALE, labelKey: 'shortcutComplete' },
   { combo: POS_SHORTCUTS.NAV_UP, labelKey: 'shortcutNav' },
   { combo: POS_SHORTCUTS.DELETE_LINE, labelKey: 'shortcutDelete' },
+  { combo: POS_SHORTCUTS.PRICE_CHECK, labelKey: 'shortcutPriceCheck' },
 ];

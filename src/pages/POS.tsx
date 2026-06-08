@@ -15,10 +15,11 @@ import ProductSearchDialog from '../features/pos/components/ProductSearchDialog'
 import QuantityDialog from '../features/pos/components/QuantityDialog';
 import DiscountDialog from '../features/pos/components/DiscountDialog';
 import HeldSalesDialog from '../features/pos/components/HeldSalesDialog';
+import PriceCheckDialog from '../features/pos/components/PriceCheckDialog';
 import PaymentMethodDialog from '../features/pos/components/PaymentMethodDialog';
 import ShortcutHintsBar from '../features/pos/components/ShortcutHintsBar';
 
-type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'payment' | null;
+type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'payment' | 'priceCheck' | null;
 
 /**
  * Keyboard-first POS screen. The cashier never browses products — every flow
@@ -138,7 +139,6 @@ export default function POS() {
   useKeyboardShortcuts('pos', {
     [POS_SHORTCUTS.PRODUCT_SEARCH]: { handler: () => setDialog('search') },
     [POS_SHORTCUTS.EDIT_QUANTITY]: { handler: () => { if (selectedItem) setDialog('quantity'); } },
-    [POS_SHORTCUTS.REMOVE_LINE]: { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
     [POS_SHORTCUTS.DELETE_LINE]: { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
     [POS_SHORTCUTS.APPLY_DISCOUNT]: { handler: () => setDialog('discount') },
     [POS_SHORTCUTS.HOLD_SALE]: {
@@ -154,6 +154,7 @@ export default function POS() {
     },
     [POS_SHORTCUTS.PAYMENT_METHOD]: { handler: () => setDialog('payment') },
     [POS_SHORTCUTS.COMPLETE_SALE]: { handler: () => { void handleCheckout(); } },
+    [POS_SHORTCUTS.PRICE_CHECK]: { handler: () => setDialog('priceCheck') },
     [POS_SHORTCUTS.NAV_UP]: { handler: () => cart.moveSelection(-1) },
     [POS_SHORTCUTS.NAV_DOWN]: { handler: () => cart.moveSelection(1) },
   }, dialog === null);
@@ -197,7 +198,7 @@ export default function POS() {
 
           {selectedItem && (
             <p className="mt-3 text-sm text-gray-400">
-              {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.REMOVE_LINE })}
+              {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.DELETE_LINE })}
             </p>
           )}
         </div>
@@ -256,6 +257,10 @@ export default function POS() {
           }}
           onClose={closeDialog}
         />
+      )}
+
+      {dialog === 'priceCheck' && (
+        <PriceCheckDialog onClose={closeDialog} />
       )}
 
       {receipt && (

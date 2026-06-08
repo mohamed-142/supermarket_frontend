@@ -69,5 +69,8 @@
   "shortcutPaymentMethod": "Payment method",
   "shortcutComplete": "Complete sale",
   "shortcutNav": "Navigate cart",
-  "shortcutDelete": "Delete line"
+  "shortcutDelete": "Delete line",
+  "shortcutPriceCheck": "Price check",
+  "priceCheckTitle": "Price Check",
+  "close": "Close"
 }

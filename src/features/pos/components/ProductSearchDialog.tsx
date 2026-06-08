@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * Opened by F2 — the keyboard-only escape hatch for products without (or with
+ * Opened by F3 — the keyboard-only escape hatch for products without (or with
  * unreadable) barcodes. Searches by name, SKU or barcode; Up/Down navigate,
  * Enter selects, Esc closes. The catalog is fetched once and filtered
  * client-side since there's no dedicated search endpoint.

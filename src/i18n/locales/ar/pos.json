@@ -69,5 +69,8 @@
   "shortcutPaymentMethod": "طريقة الدفع",
   "shortcutComplete": "إتمام البيع",
   "shortcutNav": "التنقل في السلة",
-  "shortcutDelete": "حذف السطر"
+  "shortcutDelete": "حذف السطر",
+  "shortcutPriceCheck": "استعلام السعر",
+  "priceCheckTitle": "استعلام السعر",
+  "close": "إغلاق"
 }

@@ -9,7 +9,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Opened by F3 — lets the cashier retype a line's quantity without the mouse. */
+/** Opened by F4 — lets the cashier retype a line's quantity without the mouse. */
 export default function QuantityDialog({ item, onConfirm, onClose }: Props) {
   const { t } = useTranslation('pos');
   const [value, setValue] = useState(String(item.quantity));
