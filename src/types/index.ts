@@ -48,7 +48,7 @@ export interface EmployeeResponse {
 }
 
 export type SessionStatus = 'OPEN' | 'CLOSED';
-export type PaymentMethod = 'CASH' | 'CARD' | 'MOBILE';
+export type PaymentMethod = 'CASH' | 'CARD' | 'WALLET' | 'INSTAPAY';
 
 export interface CashierSessionResponse {
   id: number;

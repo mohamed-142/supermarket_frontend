@@ -1,9 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @layer base {
+  html {
+    /* Larger base size than the 16px default — keeps every rem-based Tailwind
+       text utility (text-sm, text-base, …) comfortably readable for older users. */
+    font-size: 18px;
+  }
+
   body {
     @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
   }
 
   * {

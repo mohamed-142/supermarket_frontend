@@ -91,7 +91,7 @@ export default function Dashboard() {
                 {stat.icon}
               </div>
               <div>
-                <p className="text-sm text-gray-500">{stat.label}</p>
+                <p className="text-base text-gray-500">{stat.label}</p>
                 <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
               </div>
             </div>
@@ -102,7 +102,7 @@ export default function Dashboard() {
       {activeSession && (
         <div className="mt-8 bg-green-50 border border-green-200 rounded-xl p-6">
           <h2 className="text-base font-semibold text-green-800 mb-2">{t('activeSession')}</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base">
             <div>
               <p className="text-green-600">{t('openedAt')}</p>
               <p className="font-medium text-green-900">{new Date(activeSession.openedAt).toLocaleTimeString()}</p>

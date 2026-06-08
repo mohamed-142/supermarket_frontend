@@ -121,7 +121,7 @@ export default function Employees() {
   };
 
   const roleBadge = (role: string) => (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${role === 'ADMIN' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'}`}>
+    <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${role === 'ADMIN' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'}`}>
       {role}
     </span>
   );
@@ -131,9 +131,9 @@ export default function Employees() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-sm mt-0.5">{t('subtitle', { count: employees.length })}</p>
+          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: employees.length })}</p>
         </div>
-        <button onClick={openCreate} className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+        <button onClick={openCreate} className="bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors">
           {t('newEmployee')}
         </button>
       </div>
@@ -144,7 +144,7 @@ export default function Employees() {
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colId')}</th>
@@ -185,28 +185,28 @@ export default function Employees() {
         <Modal title={t('modalCreateTitle')} onClose={closeModal}>
           <form onSubmit={handleCreate} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldUsername')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldUsername')} *</label>
               <input type="text" value={createForm.username} onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })} required autoFocus className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldFullName')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldFullName')} *</label>
               <input type="text" value={createForm.fullName} onChange={(e) => setCreateForm({ ...createForm, fullName: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldPassword')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldPassword')} *</label>
               <input type="password" value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
               <select value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value as 'ADMIN' | 'CASHIER' })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
                 <option value="CASHIER">CASHIER</option>
                 <option value="ADMIN">ADMIN</option>
               </select>
             </div>
-            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
             <div className="flex gap-3 justify-end pt-2">
-              <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg disabled:opacity-60">
+              <button type="button" onClick={closeModal} className="px-4 py-2 text-base text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium rounded-lg disabled:opacity-60">
                 {saving ? t('creating') : tCommon('create')}
               </button>
             </div>
@@ -218,21 +218,21 @@ export default function Employees() {
         <Modal title={t('modalPasswordTitle', { username: selected.username })} onClose={closeModal} size="sm">
           <form onSubmit={handlePasswordChange} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldCurrentPassword')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldCurrentPassword')} *</label>
               <input type="password" value={passwordForm.currentPassword} onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} required autoFocus className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldNewPassword')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldNewPassword')} *</label>
               <input type="password" value={passwordForm.newPassword} onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldConfirmPassword')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldConfirmPassword')} *</label>
               <input type="password" value={passwordForm.confirmPassword} onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
-            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
             <div className="flex gap-3 justify-end pt-2">
-              <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg disabled:opacity-60">
+              <button type="button" onClick={closeModal} className="px-4 py-2 text-base text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium rounded-lg disabled:opacity-60">
                 {saving ? t('changingPassword') : t('changePassword')}
               </button>
             </div>
@@ -244,20 +244,20 @@ export default function Employees() {
         <Modal title={t('modalEditTitle', { username: selected.username })} onClose={closeModal}>
           <form onSubmit={handleEdit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldFullName')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldFullName')} *</label>
               <input type="text" value={editForm.fullName} onChange={(e) => setEditForm({ ...editForm, fullName: e.target.value })} required autoFocus className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
               <select value={editForm.role} onChange={(e) => setEditForm({ ...editForm, role: e.target.value as 'ADMIN' | 'CASHIER' })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
                 <option value="CASHIER">CASHIER</option>
                 <option value="ADMIN">ADMIN</option>
               </select>
             </div>
-            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
             <div className="flex gap-3 justify-end pt-2">
-              <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg disabled:opacity-60">
+              <button type="button" onClick={closeModal} className="px-4 py-2 text-base text-gray-600 hover:text-gray-800">{tCommon('cancel')}</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium rounded-lg disabled:opacity-60">
                 {saving ? tCommon('saving') : tCommon('save')}
               </button>
             </div>

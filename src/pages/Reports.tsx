@@ -65,7 +65,7 @@ export default function Reports() {
     <div className="p-8">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-        <p className="text-gray-500 text-sm mt-0.5">{t('subtitle')}</p>
+        <p className="text-gray-500 text-base mt-0.5">{t('subtitle')}</p>
       </div>
 
       <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit mb-6">
@@ -73,7 +73,7 @@ export default function Reports() {
           <button
             key={tb.id}
             onClick={() => setTab(tb.id)}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${tab === tb.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            className={`px-4 py-1.5 text-base font-medium rounded-md transition-colors ${tab === tb.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
           >
             {tb.label}
           </button>
@@ -84,25 +84,25 @@ export default function Reports() {
         {needsDateRange && (
           <>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">{t('from')}</label>
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <label className="block text-sm font-medium text-gray-500 mb-1">{t('from')}</label>
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">{t('to')}</label>
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <label className="block text-sm font-medium text-gray-500 mb-1">{t('to')}</label>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
           </>
         )}
         <button
           onClick={run}
           disabled={loading}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors disabled:opacity-60"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium px-5 py-2 rounded-lg transition-colors disabled:opacity-60"
         >
           {loading ? t('running') : t('runReport')}
         </button>
       </div>
 
-      {error && <p className="text-sm text-red-600 bg-red-50 px-4 py-2 rounded-lg mb-4">{error}</p>}
+      {error && <p className="text-base text-red-600 bg-red-50 px-4 py-2 rounded-lg mb-4">{error}</p>}
 
       {tab === 'sales' && salesReport && (
         <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function Reports() {
               { label: t('tax'), value: formatCurrency(salesReport.totalTax) },
             ].map((s) => (
               <div key={s.label} className="bg-white rounded-xl border border-gray-100 p-4">
-                <p className="text-sm text-gray-500">{s.label}</p>
+                <p className="text-base text-gray-500">{s.label}</p>
                 <p className="text-2xl font-bold text-gray-900 mt-1">{s.value}</p>
               </div>
             ))}
@@ -122,10 +122,10 @@ export default function Reports() {
           {salesReport.salesByPaymentMethod && (
             <div className="bg-white rounded-xl border border-gray-100 p-4">
               <h3 className="font-medium text-gray-700 mb-3">{t('byPaymentMethod')}</h3>
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 gap-3 text-base">
                 {Object.entries(salesReport.salesByPaymentMethod).map(([method, count]) => (
                   <div key={method} className="flex justify-between">
-                    <span className="text-gray-500">{method}</span>
+                    <span className="text-gray-500">{t(`paymentMethod${method.charAt(0)}${method.slice(1).toLowerCase()}`)}</span>
                     <span className="font-medium">{count as number} {t('salesUnit')} — {formatCurrency(salesReport.revenueByPaymentMethod?.[method as keyof typeof salesReport.revenueByPaymentMethod] ?? 0)}</span>
                   </div>
                 ))}
@@ -137,7 +137,7 @@ export default function Reports() {
 
       {tab === 'products' && productReport.length > 0 && (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colProduct')}</th>
@@ -150,7 +150,7 @@ export default function Reports() {
               {productReport.map((p) => (
                 <tr key={p.productId} className="hover:bg-gray-50">
                   <td className="px-6 py-3 font-medium text-gray-900">{p.name}</td>
-                  <td className="px-6 py-3 text-gray-400 font-mono text-xs">{p.sku}</td>
+                  <td className="px-6 py-3 text-gray-400 font-mono text-sm">{p.sku}</td>
                   <td className="px-6 py-3 text-end">{p.totalQuantitySold}</td>
                   <td className="px-6 py-3 text-end font-semibold text-indigo-600">{formatCurrency(p.totalRevenue)}</td>
                 </tr>
@@ -166,12 +166,12 @@ export default function Reports() {
             <span className="text-2xl font-bold text-amber-700">{lowStock.totalItems}</span>
             <div>
               <p className="font-medium text-amber-800">{t('lowStockAlert', { count: lowStock.totalItems })}</p>
-              <p className="text-xs text-amber-600">{t('generatedAt', { time: new Date(lowStock.generatedAt).toLocaleString() })}</p>
+              <p className="text-sm text-amber-600">{t('generatedAt', { time: new Date(lowStock.generatedAt).toLocaleString() })}</p>
             </div>
           </div>
           {lowStock.items.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-              <table className="w-full text-sm">
+              <table className="w-full text-base">
                 <thead className="bg-gray-50 border-b border-gray-100">
                   <tr>
                     <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colProduct')}</th>
@@ -185,7 +185,7 @@ export default function Reports() {
                   {lowStock.items.map((item) => (
                     <tr key={item.productId} className="hover:bg-gray-50">
                       <td className="px-6 py-3 font-medium text-gray-900">{item.name}</td>
-                      <td className="px-6 py-3 text-gray-400 font-mono text-xs">{item.sku}</td>
+                      <td className="px-6 py-3 text-gray-400 font-mono text-sm">{item.sku}</td>
                       <td className="px-6 py-3 text-end text-red-600 font-semibold">{item.currentStock}</td>
                       <td className="px-6 py-3 text-end text-gray-500">{item.minimumStockLevel}</td>
                       <td className="px-6 py-3 text-end text-amber-600 font-semibold">{item.deficit}</td>
@@ -200,7 +200,7 @@ export default function Reports() {
 
       {tab === 'sessions' && sessions.length > 0 && (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-start px-4 py-3 font-medium text-gray-500">{t('colSession')}</th>

@@ -3,24 +3,51 @@ import { useTranslation } from 'react-i18next';
 import * as productsApi from '../api/products';
 import * as salesApi from '../api/sales';
 import * as sessionsApi from '../api/sessions';
-import type { CartItem, CashierSessionResponse, PaymentMethod, SaleResponse } from '../types';
+import type { CashierSessionResponse, PaymentMethod, ProductResponse, SaleResponse } from '../types';
 import Receipt from '../components/Receipt';
-import { formatCurrency } from '../utils/currency';
+import { useCart } from '../features/pos/hooks/useCart';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { POS_SHORTCUTS } from '../features/pos/posShortcuts';
+import BarcodeInput from '../features/pos/components/BarcodeInput';
+import CartGrid from '../features/pos/components/CartGrid';
+import CheckoutPanel from '../features/pos/components/CheckoutPanel';
+import ProductSearchDialog from '../features/pos/components/ProductSearchDialog';
+import QuantityDialog from '../features/pos/components/QuantityDialog';
+import DiscountDialog from '../features/pos/components/DiscountDialog';
+import HeldSalesDialog from '../features/pos/components/HeldSalesDialog';
+import PaymentMethodDialog from '../features/pos/components/PaymentMethodDialog';
+import ShortcutHintsBar from '../features/pos/components/ShortcutHintsBar';
 
+type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'payment' | null;
+
+/**
+ * Keyboard-first POS screen. The cashier never browses products — every flow
+ * starts and ends at the barcode input. All cart mutation, navigation and
+ * checkout actions are reachable through the global POS shortcut scope
+ * (see posShortcuts.ts); the mouse is only needed for rare admin actions.
+ */
 export default function POS() {
   const { t } = useTranslation('pos');
   const [session, setSession] = useState<CashierSessionResponse | null>(null);
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [barcode, setBarcode] = useState('');
-  const [discount, setDiscount] = useState('0');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
   const [loading, setLoading] = useState(true);
+
+  const [barcode, setBarcode] = useState('');
+  const [barcodeError, setBarcodeError] = useState('');
   const [scanning, setScanning] = useState(false);
+
+  const [discount, setDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<SaleResponse | null>(null);
   const [error, setError] = useState('');
-  const [barcodeError, setBarcodeError] = useState('');
+  const [dialog, setDialog] = useState<Dialog>(null);
+
   const barcodeRef = useRef<HTMLInputElement>(null);
+  const cart = useCart();
+
+  const refocusBarcode = useCallback(() => {
+    setTimeout(() => barcodeRef.current?.focus(), 50);
+  }, []);
 
   useEffect(() => {
     sessionsApi.getActive()
@@ -29,95 +56,107 @@ export default function POS() {
       .finally(() => setLoading(false));
   }, []);
 
-  const focusBarcode = useCallback(() => {
-    setTimeout(() => barcodeRef.current?.focus(), 50);
-  }, []);
-
   useEffect(() => {
-    if (!loading) focusBarcode();
-  }, [loading, focusBarcode]);
+    if (!loading) refocusBarcode();
+  }, [loading, refocusBarcode]);
 
-  const handleBarcodeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const value = barcode.trim();
-    if (!value) return;
+  const closeDialog = useCallback(() => {
+    setDialog(null);
+    refocusBarcode();
+  }, [refocusBarcode]);
 
+  // --- Adding products -----------------------------------------------------
+
+  const addProduct = useCallback((product: ProductResponse) => {
+    setBarcodeError('');
+    const result = cart.addByProduct(product);
+    if (result === 'inactive') {
+      setError(t('productInactive'));
+    } else if (result === 'insufficient-stock') {
+      setError(t('insufficientStock', { name: product.name }));
+    } else {
+      setError('');
+    }
+    return result;
+  }, [cart, t]);
+
+  const handleBarcodeSubmit = async (value: string) => {
     setBarcodeError('');
     setScanning(true);
     try {
       const res = await productsApi.getByBarcode(value);
-      const product = res.data.data;
-
-      if (!product.isActive) {
-        setBarcodeError(t('productInactive'));
-        return;
-      }
-
-      const existingItem = cart.find((c) => c.product.id === product.id);
-      const currentQty = existingItem?.quantity ?? 0;
-
-      if (currentQty >= product.stockQuantity || product.stockQuantity < 1) {
-        setBarcodeError(t('insufficientStock', { name: product.name }));
-        return;
-      }
-
-      setCart((prev) => {
-        if (existingItem) {
-          return prev.map((c) =>
-            c.product.id === product.id ? { ...c, quantity: c.quantity + 1 } : c
-          );
-        }
-        return [...prev, { product, quantity: 1 }];
-      });
+      addProduct(res.data.data);
     } catch {
       setBarcodeError(t('productNotFound'));
     } finally {
       setBarcode('');
       setScanning(false);
-      focusBarcode();
+      refocusBarcode();
     }
   };
 
-  const updateQty = (productId: number, qty: number) => {
-    if (qty <= 0) {
-      setCart((prev) => prev.filter((c) => c.product.id !== productId));
-    } else {
-      setCart((prev) =>
-        prev.map((c) => {
-          if (c.product.id !== productId) return c;
-          const capped = Math.min(qty, c.product.stockQuantity);
-          return { ...c, quantity: capped };
-        })
-      );
-    }
+  const handleProductPicked = (product: ProductResponse) => {
+    addProduct(product);
+    setDialog(null);
+    refocusBarcode();
   };
 
-  const subtotal = cart.reduce((sum, c) => sum + Number(c.product.sellingPrice) * c.quantity, 0);
-  const discountAmount = parseFloat(discount) || 0;
-  const total = Math.max(0, subtotal - discountAmount);
+  // --- Totals ---------------------------------------------------------------
 
-  const handleCheckout = async () => {
+  const subtotal = cart.items.reduce((sum, c) => sum + Number(c.product.sellingPrice) * c.quantity, 0);
+  const total = Math.max(0, subtotal - discount);
+
+  // --- Checkout --------------------------------------------------------------
+
+  const handleCheckout = useCallback(async () => {
     if (!session) { setError(t('noSessionError')); return; }
-    if (cart.length === 0) { setError(t('emptyCartError')); return; }
+    if (cart.items.length === 0) { setError(t('emptyCartError')); return; }
     setError('');
     setSubmitting(true);
     try {
       const res = await salesApi.create({
-        items: cart.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
-        discount: discountAmount,
+        items: cart.items.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
+        discount,
         paymentMethod,
       });
       setReceipt(res.data.data);
-      setCart([]);
-      setDiscount('0');
+      cart.clear();
+      setDiscount(0);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? t('saleError'));
     } finally {
       setSubmitting(false);
-      focusBarcode();
+      refocusBarcode();
     }
-  };
+  }, [session, cart, discount, paymentMethod, t, refocusBarcode]);
+
+  // --- Global keyboard shortcuts ---------------------------------------------
+
+  const selectedItem = cart.selectedIndex >= 0 ? cart.items[cart.selectedIndex] : undefined;
+
+  useKeyboardShortcuts('pos', {
+    [POS_SHORTCUTS.PRODUCT_SEARCH]: { handler: () => setDialog('search') },
+    [POS_SHORTCUTS.EDIT_QUANTITY]: { handler: () => { if (selectedItem) setDialog('quantity'); } },
+    [POS_SHORTCUTS.REMOVE_LINE]: { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
+    [POS_SHORTCUTS.DELETE_LINE]: { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
+    [POS_SHORTCUTS.APPLY_DISCOUNT]: { handler: () => setDialog('discount') },
+    [POS_SHORTCUTS.HOLD_SALE]: {
+      handler: () => {
+        if (cart.items.length === 0) {
+          setDialog('held');
+        } else if (cart.holdCurrent(discount)) {
+          setDiscount(0);
+          setError('');
+          refocusBarcode();
+        }
+      },
+    },
+    [POS_SHORTCUTS.PAYMENT_METHOD]: { handler: () => setDialog('payment') },
+    [POS_SHORTCUTS.COMPLETE_SALE]: { handler: () => { void handleCheckout(); } },
+    [POS_SHORTCUTS.NAV_UP]: { handler: () => cart.moveSelection(-1) },
+    [POS_SHORTCUTS.NAV_DOWN]: { handler: () => cart.moveSelection(1) },
+  }, dialog === null);
 
   if (loading) {
     return (
@@ -128,196 +167,100 @@ export default function POS() {
   }
 
   return (
-    <div className="flex h-full">
-      {/* Left: barcode scanner area */}
-      <div className="flex-1 flex flex-col p-6 overflow-hidden">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
-          {session ? (
-            <span className="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
-              {t('sessionActive', { id: session.id })}
-            </span>
-          ) : (
-            <span className="text-xs bg-red-100 text-red-700 px-3 py-1 rounded-full font-medium">
-              {t('noSession')}
-            </span>
-          )}
-        </div>
+    <div className="flex flex-col h-full">
+      <div className="flex flex-1 overflow-hidden">
+        {/* Center: scanner + cart */}
+        <div className="flex-1 flex flex-col p-6 overflow-hidden">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
+            {session ? (
+              <span className="text-sm bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
+                {t('sessionActive', { id: session.id })}
+              </span>
+            ) : (
+              <span className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full font-medium">
+                {t('noSession')}
+              </span>
+            )}
+          </div>
 
-        {/* Barcode input */}
-        <form onSubmit={handleBarcodeSubmit} className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-1">{t('barcodeLabel')}</label>
-          <input
+          <BarcodeInput
             ref={barcodeRef}
-            type="text"
             value={barcode}
-            onChange={(e) => { setBarcode(e.target.value); setBarcodeError(''); }}
-            placeholder={t('barcodePlaceholder')}
+            onChange={(v) => { setBarcode(v); setBarcodeError(''); }}
+            onSubmit={handleBarcodeSubmit}
             disabled={scanning}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none font-mono tracking-wider disabled:bg-gray-50"
-            autoComplete="off"
+            error={barcodeError}
           />
-          {barcodeError && (
-            <p className="mt-2 text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{barcodeError}</p>
-          )}
-        </form>
 
-        {/* Cart table */}
-        {cart.length > 0 ? (
-          <div className="flex-1 overflow-y-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-xs text-gray-500 border-b border-gray-200">
-                  <th className="pb-2 text-start font-medium">{t('colProduct')}</th>
-                  <th className="pb-2 text-start font-medium">{t('colBarcode')}</th>
-                  <th className="pb-2 text-end font-medium">{t('colUnitPrice')}</th>
-                  <th className="pb-2 text-center font-medium">{t('colQty')}</th>
-                  <th className="pb-2 text-end font-medium">{t('colLineTotal')}</th>
-                  <th className="pb-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {cart.map((item) => (
-                  <tr key={item.product.id} className="group">
-                    <td className="py-2.5 pe-3">
-                      <p className="font-medium text-gray-900">{item.product.name}</p>
-                      <p className="text-xs text-gray-400 font-mono">{item.product.sku}</p>
-                    </td>
-                    <td className="py-2.5 pe-3 font-mono text-gray-500 text-xs">
-                      {item.product.barcode ?? '—'}
-                    </td>
-                    <td className="py-2.5 pe-3 text-end text-gray-700">
-                      {formatCurrency(item.product.sellingPrice)}
-                    </td>
-                    <td className="py-2.5 pe-3">
-                      <div className="flex items-center justify-center gap-1">
-                        <button
-                          onClick={() => updateQty(item.product.id, item.quantity - 1)}
-                          className="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold flex items-center justify-center"
-                        >−</button>
-                        <input
-                          type="number"
-                          min="1"
-                          max={item.product.stockQuantity}
-                          value={item.quantity}
-                          onChange={(e) => updateQty(item.product.id, parseInt(e.target.value) || 1)}
-                          className="w-12 text-center text-sm font-medium border border-gray-300 rounded px-1 py-0.5 focus:ring-1 focus:ring-indigo-500 outline-none"
-                        />
-                        <button
-                          onClick={() => updateQty(item.product.id, item.quantity + 1)}
-                          disabled={item.quantity >= item.product.stockQuantity}
-                          className="w-6 h-6 rounded bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold flex items-center justify-center disabled:opacity-40"
-                        >+</button>
-                      </div>
-                    </td>
-                    <td className="py-2.5 pe-3 text-end font-semibold text-indigo-600">
-                      {formatCurrency(Number(item.product.sellingPrice) * item.quantity)}
-                    </td>
-                    <td className="py-2.5">
-                      <button
-                        onClick={() => setCart((prev) => prev.filter((c) => c.product.id !== item.product.id))}
-                        className="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-red-500 transition-all text-lg leading-none"
-                        title={t('removeItem')}
-                      >×</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-gray-400">
-            <svg className="w-16 h-16 mb-3 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                d="M3 4h2l.4 2M7 4h10l1 5H6.4M7 13h10M9 17h.01M15 17h.01M3 4l1.5 8H18l1.5-8H3z" />
-            </svg>
-            <p className="text-sm">{t('emptyCart')}</p>
-            <p className="text-xs mt-1">{t('scanPrompt')}</p>
-          </div>
-        )}
+          <CartGrid items={cart.items} selectedIndex={cart.selectedIndex} onSelectRow={cart.setSelectedIndex} />
+
+          {selectedItem && (
+            <p className="mt-3 text-sm text-gray-400">
+              {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.REMOVE_LINE })}
+            </p>
+          )}
+        </div>
+
+        <CheckoutPanel
+          cart={cart.items}
+          subtotal={subtotal}
+          discount={discount}
+          total={total}
+          paymentMethod={paymentMethod}
+          onOpenPaymentMethod={() => setDialog('payment')}
+          heldCount={cart.heldSales.length}
+          error={error}
+          submitting={submitting}
+          canCheckout={cart.items.length > 0 && !!session}
+          onCheckout={() => { void handleCheckout(); }}
+        />
       </div>
 
-      {/* Right: checkout panel */}
-      <div className="w-80 bg-white border-s border-gray-200 flex flex-col">
-        <div className="p-4 border-b border-gray-100">
-          <h2 className="font-semibold text-gray-900">{t('cart')}</h2>
-          <p className="text-xs text-gray-400">{t('cartItems', { count: cart.length })}</p>
-        </div>
+      <ShortcutHintsBar />
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-2">
-          {cart.length === 0 ? (
-            <p className="text-center text-gray-400 text-sm py-10">{t('emptyCart')}</p>
-          ) : (
-            cart.map((item) => (
-              <div key={item.product.id} className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{item.product.name}</p>
-                  <p className="text-xs text-gray-500">{formatCurrency(item.product.sellingPrice)}</p>
-                </div>
-                <span className="text-xs text-gray-500 font-medium">×{item.quantity}</span>
-                <p className="text-sm font-semibold text-indigo-600 w-16 text-end">
-                  {formatCurrency(Number(item.product.sellingPrice) * item.quantity)}
-                </p>
-              </div>
-            ))
-          )}
-        </div>
+      {dialog === 'search' && (
+        <ProductSearchDialog onSelect={handleProductPicked} onClose={closeDialog} />
+      )}
 
-        <div className="p-4 border-t border-gray-100 space-y-3">
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between text-gray-600">
-              <span>{t('subtotal')}</span><span>{formatCurrency(subtotal)}</span>
-            </div>
-            <div className="flex items-center justify-between text-gray-600">
-              <span>{t('discount')}</span>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={discount}
-                onChange={(e) => setDiscount(e.target.value)}
-                className="w-24 px-2 py-1 border border-gray-300 rounded text-end text-sm focus:ring-1 focus:ring-indigo-500 outline-none"
-              />
-            </div>
-            <div className="flex justify-between font-bold text-base border-t border-gray-100 pt-2">
-              <span>{t('total')}</span><span className="text-indigo-600">{formatCurrency(total)}</span>
-            </div>
-          </div>
+      {dialog === 'quantity' && selectedItem && (
+        <QuantityDialog
+          item={selectedItem}
+          onConfirm={(qty) => { cart.setQuantity(selectedItem.product.id, qty); closeDialog(); }}
+          onClose={closeDialog}
+        />
+      )}
 
-          <div className="flex gap-2">
-            {(['CASH', 'CARD', 'MOBILE'] as PaymentMethod[]).map((m) => (
-              <button
-                key={m}
-                onClick={() => setPaymentMethod(m)}
-                className={`flex-1 py-1.5 text-xs rounded-lg font-medium border transition-colors ${paymentMethod === m ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-300 hover:border-indigo-300'}`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+      {dialog === 'discount' && (
+        <DiscountDialog
+          current={discount}
+          onConfirm={(amount) => { setDiscount(amount); closeDialog(); }}
+          onClose={closeDialog}
+        />
+      )}
 
-          {error && <p className="text-xs text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+      {dialog === 'payment' && (
+        <PaymentMethodDialog
+          onSelect={(method) => { setPaymentMethod(method); closeDialog(); }}
+          onClose={closeDialog}
+        />
+      )}
 
-          <button
-            onClick={handleCheckout}
-            disabled={submitting || cart.length === 0 || !session}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {submitting ? t('processing') : t('checkout', { total: total.toFixed(2) })}
-          </button>
+      {dialog === 'held' && (
+        <HeldSalesDialog
+          heldSales={cart.heldSales}
+          onResume={(id) => {
+            const resumed = cart.resumeHeld(id);
+            if (resumed) setDiscount(resumed.discount);
+            closeDialog();
+          }}
+          onClose={closeDialog}
+        />
+      )}
 
-          {cart.length > 0 && (
-            <button
-              onClick={() => { setCart([]); focusBarcode(); }}
-              className="w-full text-sm text-gray-400 hover:text-red-500 transition-colors"
-            >
-              {t('clearCart')}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {receipt && <Receipt sale={receipt} onClose={() => { setReceipt(null); focusBarcode(); }} />}
+      {receipt && (
+        <Receipt sale={receipt} onClose={() => { setReceipt(null); refocusBarcode(); }} />
+      )}
     </div>
   );
 }

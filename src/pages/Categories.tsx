@@ -84,11 +84,11 @@ export default function Categories() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-sm mt-0.5">{t('subtitle', { count: categories.length })}</p>
+          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: categories.length })}</p>
         </div>
         <button
           onClick={openCreate}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors"
         >
           {t('newCategory')}
         </button>
@@ -102,7 +102,7 @@ export default function Categories() {
         <div className="text-center py-20 text-gray-400">{t('noCategories')}</div>
       ) : (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead className="bg-gray-50 border-b border-gray-100">
               <tr>
                 <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colId')}</th>
@@ -141,7 +141,7 @@ export default function Categories() {
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldName')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldName')} *</label>
               <input
                 type="text"
                 value={form.name}
@@ -152,7 +152,7 @@ export default function Categories() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{t('fieldDescription')}</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldDescription')}</label>
               <textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -160,15 +160,15 @@ export default function Categories() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none"
               />
             </div>
-            {error && <p className="text-sm text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
             <div className="flex gap-3 justify-end pt-2">
-              <button type="button" onClick={closeModal} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800">
+              <button type="button" onClick={closeModal} className="px-4 py-2 text-base text-gray-600 hover:text-gray-800">
                 {tCommon('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg disabled:opacity-60"
+                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium rounded-lg disabled:opacity-60"
               >
                 {saving ? tCommon('saving') : tCommon('save')}
               </button>

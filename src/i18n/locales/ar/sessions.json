@@ -18,8 +18,11 @@
   "cashierLabel": "أمين الصندوق",
   "openedAtLabel": "فُتحت في",
   "statusLabel": "الحالة",
+  "statusOpen": "مفتوحة",
+  "statusClosed": "مغلقة",
   "opening": "جاري الفتح…",
   "closing": "جاري الإغلاق…",
   "openError": "تعذر فتح الجلسة",
-  "closeError": "تعذر إغلاق الجلسة"
+  "closeError": "تعذر إغلاق الجلسة",
+  "closingCashRequired": "يرجى إدخال قيمة نقدية الإغلاق"
 }

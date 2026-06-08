@@ -1,0 +1,33 @@
+/** Centralized shortcut key combos for the POS screen — single source of truth for bindings and hint UIs. */
+export const POS_SHORTCUTS = {
+  FOCUS_BARCODE: 'F1',
+  PRODUCT_SEARCH: 'F2',
+  EDIT_QUANTITY: 'F3',
+  APPLY_DISCOUNT: 'F5',
+  HOLD_SALE: 'F6',
+  PAYMENT_METHOD: 'F9',
+  COMPLETE_SALE: 'F10',
+  DELETE_LINE: 'Delete',
+  NAV_UP: 'ArrowUp',
+  NAV_DOWN: 'ArrowDown',
+  CONFIRM: 'Enter',
+  CLOSE: 'Escape',
+} as const;
+
+export interface ShortcutHint {
+  combo: string;
+  labelKey: string;
+}
+
+/** Order matters — drives the bottom hint bar. */
+export const POS_SHORTCUT_HINTS: ShortcutHint[] = [
+  { combo: POS_SHORTCUTS.FOCUS_BARCODE, labelKey: 'shortcutFocusBarcode' },
+  { combo: POS_SHORTCUTS.PRODUCT_SEARCH, labelKey: 'shortcutSearch' },
+  { combo: POS_SHORTCUTS.EDIT_QUANTITY, labelKey: 'shortcutQty' },
+  { combo: POS_SHORTCUTS.APPLY_DISCOUNT, labelKey: 'shortcutDiscount' },
+  { combo: POS_SHORTCUTS.HOLD_SALE, labelKey: 'shortcutHold' },
+  { combo: POS_SHORTCUTS.PAYMENT_METHOD, labelKey: 'shortcutPaymentMethod' },
+  { combo: POS_SHORTCUTS.COMPLETE_SALE, labelKey: 'shortcutComplete' },
+  { combo: POS_SHORTCUTS.NAV_UP, labelKey: 'shortcutNav' },
+  { combo: POS_SHORTCUTS.DELETE_LINE, labelKey: 'shortcutDelete' },
+];

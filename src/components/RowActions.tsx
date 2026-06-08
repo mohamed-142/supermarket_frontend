@@ -61,7 +61,7 @@ function PasswordButton({ onClick, label }: { onClick: () => void; label: string
       type="button"
       onClick={onClick}
       title={label}
-      className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-xs font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+      className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
     >
       {LockIcon}
       {label}

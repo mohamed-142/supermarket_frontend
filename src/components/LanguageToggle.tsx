@@ -6,21 +6,40 @@ export default function LanguageToggle() {
   const { i18n } = useTranslation();
   const setLanguage = useLanguageStore((s) => s.setLanguage);
 
-  const toggle = () => {
-    const next: SupportedLanguage = i18n.language === 'ar' ? 'en' : 'ar';
-    setLanguage(next);
-  };
-
   const isAr = i18n.language === 'ar';
 
+  const select = (lang: SupportedLanguage) => {
+    if (lang !== i18n.language) setLanguage(lang);
+  };
+
   return (
-    <button
-      onClick={toggle}
-      title={isAr ? 'Switch to English' : 'التبديل إلى العربية'}
-      className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-600 transition-colors hover:border-indigo-300 hover:text-indigo-600"
+    <div
+      role="radiogroup"
+      aria-label={isAr ? 'اللغة' : 'Language'}
+      className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1 text-sm font-semibold"
     >
-      <span className="text-base leading-none">{isAr ? '🇺🇸' : '🇸🇦'}</span>
-      <span>{isAr ? 'EN' : 'ع'}</span>
-    </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={!isAr}
+        onClick={() => select('en')}
+        className={`rounded-full px-3 py-1.5 transition-colors ${
+          !isAr ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+        }`}
+      >
+        English
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={isAr}
+        onClick={() => select('ar')}
+        className={`rounded-full px-3 py-1.5 transition-colors ${
+          isAr ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+        }`}
+      >
+        العربية
+      </button>
+    </div>
   );
 }

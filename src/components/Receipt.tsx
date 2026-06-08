@@ -18,11 +18,11 @@ export default function Receipt({ sale, onClose }: Props) {
 
       <div className="relative w-full max-w-sm my-auto">
         <div className="no-print flex items-center justify-between mb-3">
-          <span className="text-white text-sm font-medium opacity-80">{t('receiptPreview')}</span>
+          <span className="text-white text-base font-medium opacity-80">{t('receiptPreview')}</span>
           <div className="flex gap-2">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-1.5 bg-white text-gray-800 text-sm font-medium px-4 py-2 rounded-lg shadow hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-1.5 bg-white text-gray-800 text-base font-medium px-4 py-2 rounded-lg shadow hover:bg-gray-50 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -31,7 +31,7 @@ export default function Receipt({ sale, onClose }: Props) {
             </button>
             <button
               onClick={onClose}
-              className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors"
             >
               {tCommon('close')}
             </button>
@@ -46,10 +46,10 @@ export default function Receipt({ sale, onClose }: Props) {
               </svg>
             </div>
             <h1 className="text-white font-bold text-lg tracking-wide">{t('receiptStoreName')}</h1>
-            <p className="text-indigo-200 text-xs mt-0.5">{t('receiptStoreTagline')}</p>
+            <p className="text-indigo-200 text-sm mt-0.5">{t('receiptStoreTagline')}</p>
           </div>
 
-          <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between text-xs text-gray-500">
+          <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between text-sm text-gray-500">
             <div>
               <p className="font-medium text-gray-700">{t('receiptLabel')}</p>
               <p className="font-mono mt-0.5">{sale.receiptNumber}</p>
@@ -65,10 +65,10 @@ export default function Receipt({ sale, onClose }: Props) {
               {sale.items.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{item.productName}</p>
-                    <p className="text-xs text-gray-400 font-mono">{item.productSku}</p>
+                    <p className="text-base font-medium text-gray-900 truncate">{item.productName}</p>
+                    <p className="text-sm text-gray-400 font-mono">{item.productSku}</p>
                   </div>
-                  <div className="text-end text-sm shrink-0">
+                  <div className="text-end text-base shrink-0">
                     <p className="text-gray-500">{item.quantity} × {formatCurrency(item.unitPrice)}</p>
                     <p className="font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
                   </div>
@@ -79,7 +79,7 @@ export default function Receipt({ sale, onClose }: Props) {
 
           <div className="mx-6 border-t border-dashed border-gray-200" />
 
-          <div className="px-6 py-4 space-y-1.5 text-sm">
+          <div className="px-6 py-4 space-y-1.5 text-base">
             <div className="flex justify-between text-gray-500">
               <span>{t('subtotal')}</span>
               <span>{formatCurrency(sale.subtotal)}</span>
@@ -102,10 +102,10 @@ export default function Receipt({ sale, onClose }: Props) {
 
           <div className="mx-6 border-t border-dashed border-gray-200" />
 
-          <div className="px-6 py-4 grid grid-cols-2 gap-3 text-xs">
+          <div className="px-6 py-4 grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptPayment')}</p>
-              <p className="mt-1 font-semibold text-gray-800">{sale.paymentMethod}</p>
+              <p className="mt-1 font-semibold text-gray-800">{t(`paymentMethod${sale.paymentMethod.charAt(0)}${sale.paymentMethod.slice(1).toLowerCase()}`)}</p>
             </div>
             <div>
               <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptCashier')}</p>
@@ -114,8 +114,8 @@ export default function Receipt({ sale, onClose }: Props) {
           </div>
 
           <div className="bg-gray-50 border-t border-gray-100 px-6 py-4 text-center">
-            <p className="text-sm font-semibold text-gray-700">{t('receiptThankYou')}</p>
-            <p className="text-xs text-gray-400 mt-1">{t('receiptKeep')}</p>
+            <p className="text-base font-semibold text-gray-700">{t('receiptThankYou')}</p>
+            <p className="text-sm text-gray-400 mt-1">{t('receiptKeep')}</p>
           </div>
         </div>
       </div>
