@@ -1,0 +1,16 @@
+{
+  "title": "Categories",
+  "subtitle": "{{count}} categories",
+  "newCategory": "+ New Category",
+  "noCategories": "No categories yet. Create one!",
+  "colId": "ID",
+  "colName": "Name",
+  "colDescription": "Description",
+  "colCreated": "Created",
+  "modalCreateTitle": "New Category",
+  "modalEditTitle": "Edit Category",
+  "fieldName": "Name",
+  "fieldDescription": "Description",
+  "deleteConfirm": "Delete category \"{{name}}\"?",
+  "deleteError": "Could not delete category"
+}

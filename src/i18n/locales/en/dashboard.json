@@ -1,0 +1,14 @@
+{
+  "welcome": "Welcome back,",
+  "subtitle": "Here's what's happening today.",
+  "products": "Products",
+  "categories": "Categories",
+  "sessionStatus": "Session Status",
+  "active": "Active",
+  "noSession": "No Session",
+  "activeSession": "Active Session",
+  "openedAt": "Opened At",
+  "openingCash": "Opening Cash",
+  "cashier": "Cashier",
+  "sessionId": "Session ID"
+}

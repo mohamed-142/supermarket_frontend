@@ -1,0 +1,159 @@
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  timestamp: string;
+}
+
+export interface AuthResponse {
+  id: number;
+  token: string;
+  username: string;
+  role: 'ADMIN' | 'CASHIER';
+}
+
+export interface CategoryResponse {
+  id: number;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductResponse {
+  id: number;
+  sku: string;
+  barcode: string | null;
+  name: string;
+  description: string | null;
+  sellingPrice: number;
+  costPrice: number;
+  stockQuantity: number;
+  minimumStockLevel: number;
+  unitOfMeasure: string;
+  categoryId: number;
+  categoryName: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EmployeeResponse {
+  id: number;
+  username: string;
+  fullName: string;
+  role: 'ADMIN' | 'CASHIER';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SessionStatus = 'OPEN' | 'CLOSED';
+export type PaymentMethod = 'CASH' | 'CARD' | 'MOBILE';
+
+export interface CashierSessionResponse {
+  id: number;
+  employeeId: number;
+  employeeUsername: string;
+  employeeFullName: string;
+  openedAt: string;
+  closedAt: string | null;
+  openingCash: number;
+  closingCash: number | null;
+  expectedClosingCash: number | null;
+  status: SessionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SaleItemResponse {
+  id: number;
+  productId: number;
+  productName: string;
+  productSku: string;
+  quantity: number;
+  unitPrice: number;
+  totalPrice: number;
+}
+
+export interface SaleResponse {
+  id: number;
+  receiptNumber: string;
+  employeeId: number;
+  employeeUsername: string;
+  sessionId: number;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  paymentMethod: PaymentMethod;
+  items: SaleItemResponse[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SalesReportResponse {
+  from: string;
+  to: string;
+  totalSales: number;
+  totalRevenue: number;
+  totalDiscount: number;
+  totalTax: number;
+  salesByPaymentMethod: Record<PaymentMethod, number>;
+  revenueByPaymentMethod: Record<PaymentMethod, number>;
+}
+
+export interface CashierSalesReportResponse {
+  employeeId: number;
+  username: string;
+  fullName: string;
+  from: string;
+  to: string;
+  totalSales: number;
+  totalRevenue: number;
+  totalDiscount: number;
+}
+
+export interface ProductSalesReportResponse {
+  productId: number;
+  sku: string;
+  name: string;
+  totalQuantitySold: number;
+  totalRevenue: number;
+}
+
+export interface LowStockItemResponse {
+  productId: number;
+  sku: string;
+  name: string;
+  currentStock: number;
+  minimumStockLevel: number;
+  deficit: number;
+}
+
+export interface LowStockReportResponse {
+  generatedAt: string;
+  totalItems: number;
+  items: LowStockItemResponse[];
+}
+
+export interface SessionSummaryReportResponse {
+  sessionId: number;
+  employeeId: number;
+  username: string;
+  fullName: string;
+  status: SessionStatus;
+  openedAt: string;
+  closedAt: string | null;
+  openingCash: number;
+  closingCash: number | null;
+  expectedClosingCash: number;
+  totalSales: number;
+  totalRevenue: number;
+  cashSalesCount: number;
+  cashRevenue: number;
+}
+
+export interface CartItem {
+  product: ProductResponse;
+  quantity: number;
+}

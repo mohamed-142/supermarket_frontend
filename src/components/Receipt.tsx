@@ -1,0 +1,124 @@
+import { useTranslation } from 'react-i18next';
+import type { SaleResponse } from '../types';
+import { formatCurrency } from '../utils/currency';
+
+interface Props {
+  sale: SaleResponse;
+  onClose: () => void;
+}
+
+export default function Receipt({ sale, onClose }: Props) {
+  const { t } = useTranslation('pos');
+  const { t: tCommon } = useTranslation('common');
+  const handlePrint = () => window.print();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-8">
+      <div className="no-print fixed inset-0 bg-black/60" onClick={onClose} />
+
+      <div className="relative w-full max-w-sm my-auto">
+        <div className="no-print flex items-center justify-between mb-3">
+          <span className="text-white text-sm font-medium opacity-80">{t('receiptPreview')}</span>
+          <div className="flex gap-2">
+            <button
+              onClick={handlePrint}
+              className="flex items-center gap-1.5 bg-white text-gray-800 text-sm font-medium px-4 py-2 rounded-lg shadow hover:bg-gray-50 transition-colors"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              {tCommon('print')}
+            </button>
+            <button
+              onClick={onClose}
+              className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+            >
+              {tCommon('close')}
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-indigo-600 px-6 py-5 text-center">
+            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-2">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <h1 className="text-white font-bold text-lg tracking-wide">{t('receiptStoreName')}</h1>
+            <p className="text-indigo-200 text-xs mt-0.5">{t('receiptStoreTagline')}</p>
+          </div>
+
+          <div className="px-6 py-4 bg-gray-50 border-b border-gray-100 flex justify-between text-xs text-gray-500">
+            <div>
+              <p className="font-medium text-gray-700">{t('receiptLabel')}</p>
+              <p className="font-mono mt-0.5">{sale.receiptNumber}</p>
+            </div>
+            <div className="text-end">
+              <p className="font-medium text-gray-700">{new Date(sale.createdAt).toLocaleDateString()}</p>
+              <p className="mt-0.5">{new Date(sale.createdAt).toLocaleTimeString()}</p>
+            </div>
+          </div>
+
+          <div className="px-6 py-4">
+            <div className="space-y-2">
+              {sale.items.map((item) => (
+                <div key={item.id} className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">{item.productName}</p>
+                    <p className="text-xs text-gray-400 font-mono">{item.productSku}</p>
+                  </div>
+                  <div className="text-end text-sm shrink-0">
+                    <p className="text-gray-500">{item.quantity} × {formatCurrency(item.unitPrice)}</p>
+                    <p className="font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mx-6 border-t border-dashed border-gray-200" />
+
+          <div className="px-6 py-4 space-y-1.5 text-sm">
+            <div className="flex justify-between text-gray-500">
+              <span>{t('subtotal')}</span>
+              <span>{formatCurrency(sale.subtotal)}</span>
+            </div>
+            {Number(sale.discount) > 0 && (
+              <div className="flex justify-between text-green-600">
+                <span>{t('receiptDiscount')}</span>
+                <span>−{formatCurrency(sale.discount)}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-gray-500">
+              <span>Tax</span>
+              <span>{formatCurrency(sale.tax)}</span>
+            </div>
+            <div className="flex justify-between font-bold text-base text-gray-900 pt-1 border-t border-gray-100">
+              <span>{t('total')}</span>
+              <span className="text-indigo-600">{formatCurrency(sale.total)}</span>
+            </div>
+          </div>
+
+          <div className="mx-6 border-t border-dashed border-gray-200" />
+
+          <div className="px-6 py-4 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptPayment')}</p>
+              <p className="mt-1 font-semibold text-gray-800">{sale.paymentMethod}</p>
+            </div>
+            <div>
+              <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptCashier')}</p>
+              <p className="mt-1 font-semibold text-gray-800">{sale.employeeUsername}</p>
+            </div>
+          </div>
+
+          <div className="bg-gray-50 border-t border-gray-100 px-6 py-4 text-center">
+            <p className="text-sm font-semibold text-gray-700">{t('receiptThankYou')}</p>
+            <p className="text-xs text-gray-400 mt-1">{t('receiptKeep')}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

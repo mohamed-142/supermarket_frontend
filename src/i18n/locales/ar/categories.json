@@ -1,0 +1,16 @@
+{
+  "title": "الفئات",
+  "subtitle": "{{count}} فئة",
+  "newCategory": "+ فئة جديدة",
+  "noCategories": "لا توجد فئات بعد. قم بإنشاء واحدة!",
+  "colId": "المعرف",
+  "colName": "الاسم",
+  "colDescription": "الوصف",
+  "colCreated": "تاريخ الإنشاء",
+  "modalCreateTitle": "فئة جديدة",
+  "modalEditTitle": "تعديل الفئة",
+  "fieldName": "الاسم",
+  "fieldDescription": "الوصف",
+  "deleteConfirm": "هل تريد حذف الفئة \"{{name}}\"؟",
+  "deleteError": "تعذر حذف الفئة"
+}

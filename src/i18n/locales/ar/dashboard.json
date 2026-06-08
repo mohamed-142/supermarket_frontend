@@ -1,0 +1,14 @@
+{
+  "welcome": "مرحباً،",
+  "subtitle": "إليك ما يحدث اليوم.",
+  "products": "المنتجات",
+  "categories": "الفئات",
+  "sessionStatus": "حالة الجلسة",
+  "active": "نشطة",
+  "noSession": "لا توجد جلسة",
+  "activeSession": "الجلسة النشطة",
+  "openedAt": "فُتحت في",
+  "openingCash": "نقدية الافتتاح",
+  "cashier": "أمين الصندوق",
+  "sessionId": "رقم الجلسة"
+}

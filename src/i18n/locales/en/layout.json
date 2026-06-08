@@ -1,0 +1,12 @@
+{
+  "appName": "SuperMarket",
+  "appSubtitle": "POS System",
+  "dashboard": "Dashboard",
+  "pointOfSale": "Point of Sale",
+  "categories": "Categories",
+  "products": "Products",
+  "employees": "Employees",
+  "sessions": "Sessions",
+  "reports": "Reports",
+  "logout": "Logout"
+}

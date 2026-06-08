@@ -1,0 +1,71 @@
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import LanguageDetector from 'i18next-browser-languagedetector';
+
+import enCommon from './locales/en/common.json';
+import enAuth from './locales/en/auth.json';
+import enLayout from './locales/en/layout.json';
+import enDashboard from './locales/en/dashboard.json';
+import enCategories from './locales/en/categories.json';
+import enProducts from './locales/en/products.json';
+import enEmployees from './locales/en/employees.json';
+import enPos from './locales/en/pos.json';
+import enSessions from './locales/en/sessions.json';
+import enReports from './locales/en/reports.json';
+
+import arCommon from './locales/ar/common.json';
+import arAuth from './locales/ar/auth.json';
+import arLayout from './locales/ar/layout.json';
+import arDashboard from './locales/ar/dashboard.json';
+import arCategories from './locales/ar/categories.json';
+import arProducts from './locales/ar/products.json';
+import arEmployees from './locales/ar/employees.json';
+import arPos from './locales/ar/pos.json';
+import arSessions from './locales/ar/sessions.json';
+import arReports from './locales/ar/reports.json';
+
+export const supportedLngs = ['en', 'ar'] as const;
+export type SupportedLanguage = (typeof supportedLngs)[number];
+
+void i18n
+  .use(LanguageDetector)
+  .use(initReactI18next)
+  .init({
+    defaultNS: 'common',
+    fallbackLng: 'en',
+    supportedLngs,
+    interpolation: { escapeValue: false },
+    detection: {
+      order: ['localStorage'],
+      caches: ['localStorage'],
+      lookupLocalStorage: 'supermarket_lang',
+    },
+    resources: {
+      en: {
+        common: enCommon,
+        auth: enAuth,
+        layout: enLayout,
+        dashboard: enDashboard,
+        categories: enCategories,
+        products: enProducts,
+        employees: enEmployees,
+        pos: enPos,
+        sessions: enSessions,
+        reports: enReports,
+      },
+      ar: {
+        common: arCommon,
+        auth: arAuth,
+        layout: arLayout,
+        dashboard: arDashboard,
+        categories: arCategories,
+        products: arProducts,
+        employees: arEmployees,
+        pos: arPos,
+        sessions: arSessions,
+        reports: arReports,
+      },
+    },
+  });
+
+export default i18n;

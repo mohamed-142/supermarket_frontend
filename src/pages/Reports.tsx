@@ -1,0 +1,246 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import * as api from '../api/reports';
+import type {
+  SalesReportResponse,
+  ProductSalesReportResponse,
+  LowStockReportResponse,
+  SessionSummaryReportResponse,
+} from '../types';
+import { formatCurrency } from '../utils/currency';
+
+type Tab = 'sales' | 'products' | 'low-stock' | 'sessions';
+
+const today = new Date().toISOString().slice(0, 10);
+const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+
+export default function Reports() {
+  const { t } = useTranslation('reports');
+  const [tab, setTab] = useState<Tab>('sales');
+  const [from, setFrom] = useState(weekAgo);
+  const [to, setTo] = useState(today);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const [salesReport, setSalesReport] = useState<SalesReportResponse | null>(null);
+  const [productReport, setProductReport] = useState<ProductSalesReportResponse[]>([]);
+  const [lowStock, setLowStock] = useState<LowStockReportResponse | null>(null);
+  const [sessions, setSessions] = useState<SessionSummaryReportResponse[]>([]);
+
+  const run = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      if (tab === 'sales') {
+        const res = await api.getSalesReport(from, to);
+        setSalesReport(res.data.data);
+      } else if (tab === 'products') {
+        const res = await api.getProductSalesReport(from, to);
+        setProductReport(res.data.data);
+      } else if (tab === 'low-stock') {
+        const res = await api.getLowStockReport();
+        setLowStock(res.data.data);
+      } else if (tab === 'sessions') {
+        const res = await api.getSessionSummaries();
+        setSessions(res.data.data);
+      }
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(msg ?? 'Failed to load report');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'sales', label: t('tabSales') },
+    { id: 'products', label: t('tabProducts') },
+    { id: 'low-stock', label: t('tabLowStock') },
+    { id: 'sessions', label: t('tabSessions') },
+  ];
+
+  const needsDateRange = tab === 'sales' || tab === 'products';
+
+  return (
+    <div className="p-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-gray-500 text-sm mt-0.5">{t('subtitle')}</p>
+      </div>
+
+      <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-fit mb-6">
+        {tabs.map((tb) => (
+          <button
+            key={tb.id}
+            onClick={() => setTab(tb.id)}
+            className={`px-4 py-1.5 text-sm font-medium rounded-md transition-colors ${tab === tb.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+          >
+            {tb.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-end gap-4 mb-6">
+        {needsDateRange && (
+          <>
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">{t('from')}</label>
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-gray-500 mb-1">{t('to')}</label>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+          </>
+        )}
+        <button
+          onClick={run}
+          disabled={loading}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors disabled:opacity-60"
+        >
+          {loading ? t('running') : t('runReport')}
+        </button>
+      </div>
+
+      {error && <p className="text-sm text-red-600 bg-red-50 px-4 py-2 rounded-lg mb-4">{error}</p>}
+
+      {tab === 'sales' && salesReport && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              { label: t('totalSales'), value: salesReport.totalSales },
+              { label: t('revenue'), value: formatCurrency(salesReport.totalRevenue) },
+              { label: t('discounts'), value: formatCurrency(salesReport.totalDiscount) },
+              { label: t('tax'), value: formatCurrency(salesReport.totalTax) },
+            ].map((s) => (
+              <div key={s.label} className="bg-white rounded-xl border border-gray-100 p-4">
+                <p className="text-sm text-gray-500">{s.label}</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">{s.value}</p>
+              </div>
+            ))}
+          </div>
+          {salesReport.salesByPaymentMethod && (
+            <div className="bg-white rounded-xl border border-gray-100 p-4">
+              <h3 className="font-medium text-gray-700 mb-3">{t('byPaymentMethod')}</h3>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                {Object.entries(salesReport.salesByPaymentMethod).map(([method, count]) => (
+                  <div key={method} className="flex justify-between">
+                    <span className="text-gray-500">{method}</span>
+                    <span className="font-medium">{count as number} {t('salesUnit')} — {formatCurrency(salesReport.revenueByPaymentMethod?.[method as keyof typeof salesReport.revenueByPaymentMethod] ?? 0)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'products' && productReport.length > 0 && (
+        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 border-b border-gray-100">
+              <tr>
+                <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colProduct')}</th>
+                <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colSku')}</th>
+                <th className="text-end px-6 py-3 font-medium text-gray-500">{t('colQtySold')}</th>
+                <th className="text-end px-6 py-3 font-medium text-gray-500">{t('colRevenue')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {productReport.map((p) => (
+                <tr key={p.productId} className="hover:bg-gray-50">
+                  <td className="px-6 py-3 font-medium text-gray-900">{p.name}</td>
+                  <td className="px-6 py-3 text-gray-400 font-mono text-xs">{p.sku}</td>
+                  <td className="px-6 py-3 text-end">{p.totalQuantitySold}</td>
+                  <td className="px-6 py-3 text-end font-semibold text-indigo-600">{formatCurrency(p.totalRevenue)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === 'low-stock' && lowStock && (
+        <div className="space-y-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
+            <span className="text-2xl font-bold text-amber-700">{lowStock.totalItems}</span>
+            <div>
+              <p className="font-medium text-amber-800">{t('lowStockAlert', { count: lowStock.totalItems })}</p>
+              <p className="text-xs text-amber-600">{t('generatedAt', { time: new Date(lowStock.generatedAt).toLocaleString() })}</p>
+            </div>
+          </div>
+          {lowStock.items.length > 0 && (
+            <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 border-b border-gray-100">
+                  <tr>
+                    <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colProduct')}</th>
+                    <th className="text-start px-6 py-3 font-medium text-gray-500">{t('colSku')}</th>
+                    <th className="text-end px-6 py-3 font-medium text-gray-500">{t('colCurrent')}</th>
+                    <th className="text-end px-6 py-3 font-medium text-gray-500">{t('colMinimum')}</th>
+                    <th className="text-end px-6 py-3 font-medium text-gray-500">{t('colDeficit')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {lowStock.items.map((item) => (
+                    <tr key={item.productId} className="hover:bg-gray-50">
+                      <td className="px-6 py-3 font-medium text-gray-900">{item.name}</td>
+                      <td className="px-6 py-3 text-gray-400 font-mono text-xs">{item.sku}</td>
+                      <td className="px-6 py-3 text-end text-red-600 font-semibold">{item.currentStock}</td>
+                      <td className="px-6 py-3 text-end text-gray-500">{item.minimumStockLevel}</td>
+                      <td className="px-6 py-3 text-end text-amber-600 font-semibold">{item.deficit}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'sessions' && sessions.length > 0 && (
+        <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 border-b border-gray-100">
+              <tr>
+                <th className="text-start px-4 py-3 font-medium text-gray-500">{t('colSession')}</th>
+                <th className="text-start px-4 py-3 font-medium text-gray-500">{t('colCashier')}</th>
+                <th className="text-start px-4 py-3 font-medium text-gray-500">{t('colOpened')}</th>
+                <th className="text-end px-4 py-3 font-medium text-gray-500">{t('colSales')}</th>
+                <th className="text-end px-4 py-3 font-medium text-gray-500">{t('colRevenue')}</th>
+                <th className="text-end px-4 py-3 font-medium text-gray-500">{t('colExpected')}</th>
+                <th className="text-end px-4 py-3 font-medium text-gray-500">{t('colActual')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-50">
+              {sessions.map((s) => (
+                <tr key={s.sessionId} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 text-gray-400">#{s.sessionId}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900">{s.fullName}</td>
+                  <td className="px-4 py-3 text-gray-500">{new Date(s.openedAt).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-end">{s.totalSales}</td>
+                  <td className="px-4 py-3 text-end font-semibold text-indigo-600">{formatCurrency(s.totalRevenue)}</td>
+                  <td className="px-4 py-3 text-end">{formatCurrency(s.expectedClosingCash)}</td>
+                  <td className="px-4 py-3 text-end">{s.closingCash != null ? formatCurrency(s.closingCash) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {!loading && tab === 'sales' && !salesReport && (
+        <p className="text-center py-16 text-gray-400">{t('selectDateRange')}</p>
+      )}
+      {!loading && tab === 'products' && productReport.length === 0 && (
+        <p className="text-center py-16 text-gray-400">{t('selectDateRange')}</p>
+      )}
+      {!loading && tab === 'low-stock' && !lowStock && (
+        <p className="text-center py-16 text-gray-400">{t('clickToRun')}</p>
+      )}
+      {!loading && tab === 'sessions' && sessions.length === 0 && (
+        <p className="text-center py-16 text-gray-400">{t('clickForSessions')}</p>
+      )}
+    </div>
+  );
+}
