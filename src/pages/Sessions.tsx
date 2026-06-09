@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Modal from '../components/Modal';
 import * as api from '../api/sessions';
 import type { CashierSessionResponse } from '../types';
 import { useAuthStore } from '../store/auth';
@@ -12,11 +11,6 @@ export default function Sessions() {
   const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
   const [active, setActive] = useState<CashierSessionResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [modal, setModal] = useState<'open' | 'close' | null>(null);
-  const [openingCash, setOpeningCash] = useState('');
-  const [closingCash, setClosingCash] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -35,43 +29,6 @@ export default function Sessions() {
 
   useEffect(() => { load(); }, []);
 
-  const handleOpen = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
-    try {
-      await api.openSession(parseFloat(openingCash));
-      setModal(null);
-      load();
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? t('openError'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleClose = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!active) return;
-    if (closingCash.trim() === '') {
-      setError(t('closingCashRequired'));
-      return;
-    }
-    setSaving(true);
-    setError('');
-    try {
-      await api.closeSession(active.id, parseFloat(closingCash));
-      setModal(null);
-      load();
-    } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? t('closeError'));
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const statusBadge = (status: string) => (
     <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${status === 'OPEN' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
       {status === 'OPEN' ? t('statusOpen') : t('statusClosed')}
@@ -80,23 +37,9 @@ export default function Sessions() {
 
   return (
     <div className="p-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-base mt-0.5">{t('subtitle')}</p>
-        </div>
-        <div className="flex gap-2">
-          {!active && (
-            <button onClick={() => { setOpeningCash('0'); setError(''); setModal('open'); }} className="bg-green-600 hover:bg-green-700 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors">
-              {t('openSession')}
-            </button>
-          )}
-          {active && (
-            <button onClick={() => { setClosingCash(''); setError(''); setModal('close'); }} className="bg-red-500 hover:bg-red-600 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors">
-              {t('closeSession')}
-            </button>
-          )}
-        </div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-gray-500 text-base mt-0.5">{t('subtitle')}</p>
       </div>
 
       {active && (
@@ -152,44 +95,6 @@ export default function Sessions() {
         </>
       )}
 
-      {modal === 'open' && (
-        <Modal title={t('openSession')} onClose={() => setModal(null)} size="sm">
-          <form onSubmit={handleOpen} className="space-y-4">
-            <div>
-              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldOpeningCash')} *</label>
-              <input type="number" step="0.01" min="0" value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} onFocus={(e) => e.target.select()} required autoFocus className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0.00" />
-            </div>
-            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-            <div className="flex gap-3 justify-end">
-              <button type="button" onClick={() => setModal(null)} className="px-4 py-2 text-base text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-base font-medium rounded-lg disabled:opacity-60">
-                {saving ? t('opening') : t('openSession')}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
-
-      {modal === 'close' && active && (
-        <Modal title={t('closeSession')} onClose={() => setModal(null)} size="sm">
-          <form onSubmit={handleClose} noValidate className="space-y-4">
-            <div className="bg-gray-50 rounded-lg p-3 text-base space-y-1">
-              <div className="flex justify-between"><span className="text-gray-500">{t('openingCashLabel')}</span><span className="font-medium">{formatCurrency(active.openingCash)}</span></div>
-            </div>
-            <div>
-              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldClosingCash')} *</label>
-              <input type="number" step="0.01" min="0" value={closingCash} onChange={(e) => setClosingCash(e.target.value)} autoFocus className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="0.00" />
-            </div>
-            {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-            <div className="flex gap-3 justify-end">
-              <button type="button" onClick={() => setModal(null)} className="px-4 py-2 text-base text-gray-600">Cancel</button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-base font-medium rounded-lg disabled:opacity-60">
-                {saving ? t('closing') : t('closeSession')}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
     </div>
   );
 }

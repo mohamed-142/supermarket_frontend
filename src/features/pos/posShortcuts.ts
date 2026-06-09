@@ -15,9 +15,11 @@ export const POS_SHORTCUTS = {
   CLOSE: 'Escape',
 } as const;
 
+import type enPos from '../../i18n/locales/en/pos.json';
+
 export interface ShortcutHint {
   combo: string;
-  labelKey: string;
+  labelKey: keyof typeof enPos;
 }
 
 /** Order matters — drives the bottom hint bar. */

@@ -105,7 +105,7 @@ export default function Receipt({ sale, onClose }: Props) {
           <div className="px-6 py-4 grid grid-cols-2 gap-3 text-sm">
             <div>
               <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptPayment')}</p>
-              <p className="mt-1 font-semibold text-gray-800">{t(`paymentMethod${sale.paymentMethod.charAt(0)}${sale.paymentMethod.slice(1).toLowerCase()}`)}</p>
+              <p className="mt-1 font-semibold text-gray-800">{({ CASH: t('paymentMethodCash'), CARD: t('paymentMethodCard'), WALLET: t('paymentMethodWallet'), INSTAPAY: t('paymentMethodInstapay') } as Record<string, string>)[sale.paymentMethod] ?? sale.paymentMethod}</p>
             </div>
             <div>
               <p className="text-gray-400 font-medium uppercase tracking-wide">{t('receiptCashier')}</p>

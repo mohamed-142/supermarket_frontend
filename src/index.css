@@ -5,7 +5,7 @@
   html {
     /* Larger base size than the 16px default — keeps every rem-based Tailwind
        text utility (text-sm, text-base, …) comfortably readable for older users. */
-    font-size: 22px;
+    font-size: 18px;
   }
 
   body {

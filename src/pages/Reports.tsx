@@ -123,12 +123,21 @@ export default function Reports() {
             <div className="bg-white rounded-xl border border-gray-100 p-4">
               <h3 className="font-medium text-gray-700 mb-3">{t('byPaymentMethod')}</h3>
               <div className="grid grid-cols-1 gap-3 text-base">
-                {Object.entries(salesReport.salesByPaymentMethod).map(([method, count]) => (
-                  <div key={method} className="flex justify-between">
-                    <span className="text-gray-500">{t(`paymentMethod${method.charAt(0)}${method.slice(1).toLowerCase()}`)}</span>
-                    <span className="font-medium">{count as number} {t('salesUnit')} — {formatCurrency(salesReport.revenueByPaymentMethod?.[method as keyof typeof salesReport.revenueByPaymentMethod] ?? 0)}</span>
-                  </div>
-                ))}
+                {Object.entries(salesReport.salesByPaymentMethod).map(([method, count]) => {
+                  const labelMap: Record<string, string> = {
+                    CASH: t('paymentMethodCash'),
+                    CARD: t('paymentMethodCard'),
+                    WALLET: t('paymentMethodWallet'),
+                    INSTAPAY: t('paymentMethodInstapay'),
+                  };
+                  const revenue = salesReport.revenueByPaymentMethod?.[method as keyof typeof salesReport.revenueByPaymentMethod] ?? 0;
+                  return (
+                    <div key={method} className="flex justify-between">
+                      <span className="text-gray-500">{labelMap[method] ?? method}</span>
+                      <span className="font-medium">{count as number} {t('salesUnit')} — {formatCurrency(revenue)}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -220,7 +229,7 @@ export default function Reports() {
                   <td className="px-4 py-3 text-gray-500">{new Date(s.openedAt).toLocaleString()}</td>
                   <td className="px-4 py-3 text-end">{s.totalSales}</td>
                   <td className="px-4 py-3 text-end font-semibold text-indigo-600">{formatCurrency(s.totalRevenue)}</td>
-                  <td className="px-4 py-3 text-end">{formatCurrency(s.expectedClosingCash)}</td>
+                  <td className="px-4 py-3 text-end">{s.expectedClosingCash != null ? formatCurrency(s.expectedClosingCash) : '—'}</td>
                   <td className="px-4 py-3 text-end">{s.closingCash != null ? formatCurrency(s.closingCash) : '—'}</td>
                 </tr>
               ))}

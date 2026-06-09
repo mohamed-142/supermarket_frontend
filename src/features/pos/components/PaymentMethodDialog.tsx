@@ -45,7 +45,7 @@ export default function PaymentMethodDialog({ onSelect, onClose }: Props) {
               {index + 1}
             </span>
             <span className="text-base font-medium text-gray-900">
-              {t(`paymentMethod${method.charAt(0)}${method.slice(1).toLowerCase()}`)}
+              {({ CASH: t('paymentMethodCash'), CARD: t('paymentMethodCard'), WALLET: t('paymentMethodWallet'), INSTAPAY: t('paymentMethodInstapay') } as Record<string, string>)[method] ?? method}
             </span>
           </button>
         ))}

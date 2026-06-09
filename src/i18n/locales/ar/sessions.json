@@ -3,6 +3,8 @@
   "subtitle": "إدارة جلسات أمين الصندوق",
   "openSession": "فتح جلسة",
   "closeSession": "إغلاق الجلسة",
+  "startTill": "ابدأ خزنة",
+  "closeTill": "اغلق خزنة",
   "activeSessionTitle": "الجلسة النشطة رقم {{id}}",
   "colId": "المعرف",
   "colCashier": "أمين الصندوق",

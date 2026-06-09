@@ -172,10 +172,14 @@ export default function POS() {
       <div className="flex flex-1 overflow-hidden">
         {/* Center: scanner + cart */}
         <div className="flex-1 flex flex-col p-6 overflow-hidden">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-4">
             <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
             {session ? (
-              <span className="text-sm bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
+              <span className="inline-flex items-center gap-1.5 text-sm bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
+                </span>
                 {t('sessionActive', { id: session.id })}
               </span>
             ) : (
@@ -196,18 +200,20 @@ export default function POS() {
 
           <CartGrid items={cart.items} selectedIndex={cart.selectedIndex} onSelectRow={cart.setSelectedIndex} />
 
-          {selectedItem && (
-            <p className="mt-3 text-sm text-gray-400">
-              {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.DELETE_LINE })}
-            </p>
-          )}
+          <div className="min-h-[2rem] mt-2 flex items-center">
+            {selectedItem && (
+              <p className="text-xs text-gray-400">
+                {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.DELETE_LINE })}
+              </p>
+            )}
+          </div>
         </div>
 
         <CheckoutPanel
-          cart={cart.items}
           subtotal={subtotal}
           discount={discount}
           total={total}
+          itemCount={cart.items.length}
           paymentMethod={paymentMethod}
           onOpenPaymentMethod={() => setDialog('payment')}
           heldCount={cart.heldSales.length}

@@ -3,6 +3,8 @@
   "subtitle": "Cashier session management",
   "openSession": "Open Session",
   "closeSession": "Close Session",
+  "startTill": "Start Till",
+  "closeTill": "Close Till",
   "activeSessionTitle": "Active Session #{{id}}",
   "colId": "ID",
   "colCashier": "Cashier",
