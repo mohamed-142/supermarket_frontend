@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CashierSessionResponse } from '../../../types';
+import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
+import { useFormatDate } from '../../../hooks/useFormatDate';
 
 interface Props {
   session: CashierSessionResponse | null;
@@ -9,6 +11,8 @@ interface Props {
 
 export default function POSHeader({ session, heldCount }: Props) {
   const { t } = useTranslation('pos');
+  const { localizeDigits } = useFormatCurrency();
+  const { formatTime, formatTimeWithSeconds, formatDateLong } = useFormatDate();
   const [now, setNow] = useState(new Date());
 
   useEffect(() => {
@@ -44,13 +48,13 @@ export default function POSHeader({ session, heldCount }: Props) {
             <span className="w-px h-4 bg-gray-700 shrink-0" />
             <span className="flex items-center gap-1.5 shrink-0">
               <span className="text-xs text-gray-400">{t('sessionNumber')}</span>
-              <span className="text-sm font-semibold text-white">#{session.id}</span>
+              <span className="text-sm font-semibold text-white">#{localizeDigits(String(session.id))}</span>
             </span>
             <span className="w-px h-4 bg-gray-700 shrink-0" />
             <span className="flex items-center gap-1.5 shrink-0">
               <span className="text-xs text-gray-400">{t('sessionOpened')}</span>
               <span className="text-sm font-semibold text-white">
-                {new Date(session.openedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {formatTime(session.openedAt)}
               </span>
             </span>
           </>
@@ -69,10 +73,10 @@ export default function POSHeader({ session, heldCount }: Props) {
         {/* Clock — time is dominant, date+weekday secondary */}
         <div className="text-end leading-tight">
           <p className="text-base font-bold text-white tabular-nums">
-            {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            {formatTimeWithSeconds(now)}
           </p>
           <p className="text-xs text-gray-400">
-            {now.toLocaleDateString([], { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
+            {formatDateLong(now)}
           </p>
         </div>
       </div>

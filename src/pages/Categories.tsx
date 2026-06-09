@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
@@ -16,6 +18,8 @@ const empty: FormState = { name: '', description: '' };
 export default function Categories() {
   const { t } = useTranslation('categories');
   const { t: tCommon } = useTranslation('common');
+  const { localizeDigits } = useFormatCurrency();
+  const { formatDate } = useFormatDate();
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState<'create' | 'edit' | null>(null);
@@ -115,10 +119,10 @@ export default function Categories() {
             <tbody className="divide-y divide-gray-50">
               {categories.map((cat) => (
                 <tr key={cat.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 text-gray-400">#{cat.id}</td>
+                  <td className="px-6 py-4 text-gray-400">#{localizeDigits(String(cat.id))}</td>
                   <td className="px-6 py-4 font-medium text-gray-900">{cat.name}</td>
                   <td className="px-6 py-4 text-gray-500">{cat.description || '—'}</td>
-                  <td className="px-6 py-4 text-gray-400">{new Date(cat.createdAt).toLocaleDateString()}</td>
+                  <td className="px-6 py-4 text-gray-400">{formatDate(cat.createdAt)}</td>
                   <td className="px-6 py-4 text-end">
                     <RowActions
                       onEdit={() => openEdit(cat)}

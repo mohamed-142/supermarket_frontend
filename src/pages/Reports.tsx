@@ -7,7 +7,8 @@ import type {
   LowStockReportResponse,
   SessionSummaryReportResponse,
 } from '../types';
-import { formatCurrency } from '../utils/currency';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 
 type Tab = 'sales' | 'products' | 'low-stock' | 'sessions';
 
@@ -16,6 +17,8 @@ const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
 
 export default function Reports() {
   const { t } = useTranslation('reports');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatDateTime } = useFormatDate();
   const [tab, setTab] = useState<Tab>('sales');
   const [from, setFrom] = useState(weekAgo);
   const [to, setTo] = useState(today);
@@ -108,7 +111,7 @@ export default function Reports() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
-              { label: t('totalSales'), value: salesReport.totalSales },
+              { label: t('totalSales'), value: localizeDigits(String(salesReport.totalSales)) },
               { label: t('revenue'), value: formatCurrency(salesReport.totalRevenue) },
               { label: t('discounts'), value: formatCurrency(salesReport.totalDiscount) },
               { label: t('tax'), value: formatCurrency(salesReport.totalTax) },
@@ -134,7 +137,7 @@ export default function Reports() {
                   return (
                     <div key={method} className="flex justify-between">
                       <span className="text-gray-500">{labelMap[method] ?? method}</span>
-                      <span className="font-medium">{count as number} {t('salesUnit')} — {formatCurrency(revenue)}</span>
+                      <span className="font-medium">{localizeDigits(String(count as number))} {t('salesUnit')} — {formatCurrency(revenue)}</span>
                     </div>
                   );
                 })}
@@ -160,7 +163,7 @@ export default function Reports() {
                 <tr key={p.productId} className="hover:bg-gray-50">
                   <td className="px-6 py-3 font-medium text-gray-900">{p.name}</td>
                   <td className="px-6 py-3 text-gray-400 font-mono text-sm">{p.sku}</td>
-                  <td className="px-6 py-3 text-end">{p.totalQuantitySold}</td>
+                  <td className="px-6 py-3 text-end">{localizeDigits(String(p.totalQuantitySold))}</td>
                   <td className="px-6 py-3 text-end font-semibold text-indigo-600">{formatCurrency(p.totalRevenue)}</td>
                 </tr>
               ))}
@@ -172,10 +175,10 @@ export default function Reports() {
       {tab === 'low-stock' && lowStock && (
         <div className="space-y-4">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center gap-3">
-            <span className="text-2xl font-bold text-amber-700">{lowStock.totalItems}</span>
+            <span className="text-2xl font-bold text-amber-700">{localizeDigits(String(lowStock.totalItems))}</span>
             <div>
               <p className="font-medium text-amber-800">{t('lowStockAlert', { count: lowStock.totalItems })}</p>
-              <p className="text-sm text-amber-600">{t('generatedAt', { time: new Date(lowStock.generatedAt).toLocaleString() })}</p>
+              <p className="text-sm text-amber-600">{t('generatedAt', { time: formatDateTime(lowStock.generatedAt) })}</p>
             </div>
           </div>
           {lowStock.items.length > 0 && (
@@ -195,9 +198,9 @@ export default function Reports() {
                     <tr key={item.productId} className="hover:bg-gray-50">
                       <td className="px-6 py-3 font-medium text-gray-900">{item.name}</td>
                       <td className="px-6 py-3 text-gray-400 font-mono text-sm">{item.sku}</td>
-                      <td className="px-6 py-3 text-end text-red-600 font-semibold">{item.currentStock}</td>
-                      <td className="px-6 py-3 text-end text-gray-500">{item.minimumStockLevel}</td>
-                      <td className="px-6 py-3 text-end text-amber-600 font-semibold">{item.deficit}</td>
+                      <td className="px-6 py-3 text-end text-red-600 font-semibold">{localizeDigits(String(item.currentStock))}</td>
+                      <td className="px-6 py-3 text-end text-gray-500">{localizeDigits(String(item.minimumStockLevel))}</td>
+                      <td className="px-6 py-3 text-end text-amber-600 font-semibold">{localizeDigits(String(item.deficit))}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,10 +227,10 @@ export default function Reports() {
             <tbody className="divide-y divide-gray-50">
               {sessions.map((s) => (
                 <tr key={s.sessionId} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-400">#{s.sessionId}</td>
+                  <td className="px-4 py-3 text-gray-400">#{localizeDigits(String(s.sessionId))}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{s.fullName}</td>
-                  <td className="px-4 py-3 text-gray-500">{new Date(s.openedAt).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-end">{s.totalSales}</td>
+                  <td className="px-4 py-3 text-gray-500">{formatDateTime(s.openedAt)}</td>
+                  <td className="px-4 py-3 text-end">{localizeDigits(String(s.totalSales))}</td>
                   <td className="px-4 py-3 text-end font-semibold text-indigo-600">{formatCurrency(s.totalRevenue)}</td>
                   <td className="px-4 py-3 text-end">{s.expectedClosingCash != null ? formatCurrency(s.expectedClosingCash) : '—'}</td>
                   <td className="px-4 py-3 text-end">{s.closingCash != null ? formatCurrency(s.closingCash) : '—'}</td>

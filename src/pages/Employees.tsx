@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
@@ -16,6 +18,8 @@ const emptyPassword: PasswordForm = { currentPassword: '', newPassword: '', conf
 export default function Employees() {
   const { t } = useTranslation('employees');
   const { t: tCommon } = useTranslation('common');
+  const { localizeDigits } = useFormatCurrency();
+  const { formatDate } = useFormatDate();
   const [employees, setEmployees] = useState<EmployeeResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState<'create' | 'edit' | 'password' | null>(null);
@@ -158,11 +162,11 @@ export default function Employees() {
             <tbody className="divide-y divide-gray-50">
               {employees.map((emp) => (
                 <tr key={emp.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 text-gray-400">#{emp.id}</td>
+                  <td className="px-6 py-4 text-gray-400">#{localizeDigits(String(emp.id))}</td>
                   <td className="px-6 py-4 font-medium text-gray-900">{emp.username}</td>
                   <td className="px-6 py-4 text-gray-600">{emp.fullName}</td>
                   <td className="px-6 py-4">{roleBadge(emp.role)}</td>
-                  <td className="px-6 py-4 text-gray-400">{new Date(emp.createdAt).toLocaleDateString()}</td>
+                  <td className="px-6 py-4 text-gray-400">{formatDate(emp.createdAt)}</td>
                   <td className="px-6 py-4 text-end">
                     <RowActions
                       onEdit={() => openEdit(emp)}

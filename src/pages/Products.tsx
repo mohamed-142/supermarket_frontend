@@ -7,7 +7,7 @@ import * as api from '../api/products';
 import * as catApi from '../api/categories';
 import type { ProductResponse, CategoryResponse } from '../types';
 import type { ProductPayload } from '../api/products';
-import { formatCurrency } from '../utils/currency';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
 
 const emptyForm: ProductPayload = {
   sku: '', barcode: '', name: '', description: '',
@@ -18,6 +18,7 @@ const emptyForm: ProductPayload = {
 export default function Products() {
   const { t } = useTranslation('products');
   const { t: tCommon } = useTranslation('common');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +99,7 @@ export default function Products() {
   const stockBadge = (p: ProductResponse) => {
     if (p.stockQuantity <= 0) return <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-sm font-medium">{t('stockOut')}</span>;
     if (p.stockQuantity <= p.minimumStockLevel) return <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">{t('stockLow')}</span>;
-    return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">{p.stockQuantity}</span>;
+    return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">{localizeDigits(String(p.stockQuantity))}</span>;
   };
 
   return (

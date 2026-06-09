@@ -4,10 +4,13 @@ import { useAuthStore } from '../store/auth';
 import { useSessionStore } from '../store/session';
 import * as productsApi from '../api/products';
 import * as categoriesApi from '../api/categories';
-import { formatCurrency } from '../utils/currency';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 
 export default function Dashboard() {
   const { t } = useTranslation('dashboard');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatTime } = useFormatDate();
   const user = useAuthStore((s) => s.user);
   const activeSession = useSessionStore((s) => s.session);
   const [productCount, setProductCount] = useState(0);
@@ -33,7 +36,7 @@ export default function Dashboard() {
   const stats = [
     {
       label: t('products'),
-      value: productCount,
+      value: localizeDigits(String(productCount)),
       color: 'bg-blue-500',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,7 +46,7 @@ export default function Dashboard() {
     },
     {
       label: t('categories'),
-      value: categoryCount,
+      value: localizeDigits(String(categoryCount)),
       color: 'bg-purple-500',
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,7 +101,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base">
             <div>
               <p className="text-green-600">{t('openedAt')}</p>
-              <p className="font-medium text-green-900">{new Date(activeSession.openedAt).toLocaleTimeString()}</p>
+              <p className="font-medium text-green-900">{formatTime(activeSession.openedAt)}</p>
             </div>
             <div>
               <p className="text-green-600">{t('openingCash')}</p>
@@ -110,7 +113,7 @@ export default function Dashboard() {
             </div>
             <div>
               <p className="text-green-600">{t('sessionId')}</p>
-              <p className="font-medium text-green-900">#{activeSession.id}</p>
+              <p className="font-medium text-green-900">#{localizeDigits(String(activeSession.id))}</p>
             </div>
           </div>
         </div>

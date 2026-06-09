@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @layer base {
@@ -32,7 +32,16 @@
 
   :root[dir="rtl"] body,
   [dir="rtl"] {
-    font-family: 'Cairo', sans-serif;
+    font-family: 'Noto Sans Arabic', sans-serif;
+  }
+
+  /* Monospace classes bypass the body font. Re-apply Noto Sans Arabic in RTL so
+     Arabic-Indic digits (٠–٩) render from a font that actually supports them.
+     Noto Sans Arabic has clearly proportioned digits — the zero is a proper oval,
+     not the tiny dot produced by Cairo. */
+  [dir="rtl"] .font-mono {
+    font-family: 'Noto Sans Arabic', sans-serif;
+    letter-spacing: 0;
   }
 }
 

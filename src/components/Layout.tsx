@@ -2,18 +2,19 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/auth';
-import { useLanguageStore } from '../store/language';
 import { useSessionStore } from '../store/session';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 import LanguageToggle from './LanguageToggle';
 import Modal from './Modal';
 import * as sessionsApi from '../api/sessions';
-import { formatCurrency } from '../utils/currency';
 
 export default function Layout() {
   const { t } = useTranslation('layout');
   const { t: ts } = useTranslation('sessions');
   const { user, logout } = useAuthStore();
-  const { language } = useLanguageStore();
+  const { formatCurrency, localizeDigits, language } = useFormatCurrency();
+  const { formatTime } = useFormatDate();
   const navigate = useNavigate();
   const isRTL = language === 'ar';
 
@@ -240,7 +241,7 @@ export default function Layout() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <p className="text-xs text-green-500">{ts('openedAtLabel')}</p>
-                    <p className="text-sm font-semibold text-green-800">{new Date(activeSession.openedAt).toLocaleTimeString()}</p>
+                    <p className="text-sm font-semibold text-green-800">{formatTime(activeSession.openedAt)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-green-500">{ts('openingCashLabel')}</p>

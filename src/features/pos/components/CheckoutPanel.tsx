@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { PaymentMethod } from '../../../types';
-import { formatCurrency } from '../../../utils/currency';
+import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { POS_SHORTCUTS } from '../posShortcuts';
 
 const PAYMENT_CONFIGS: {
@@ -72,15 +72,16 @@ export default function CheckoutPanel({
   heldCount, error, submitting, canCheckout, onCheckout,
 }: Props) {
   const { t } = useTranslation('pos');
+  const { formatCurrency } = useFormatCurrency();
 
   return (
     <div className="w-[360px] shrink-0 bg-white border-s border-gray-200 flex flex-col">
 
       {/* Customer field */}
-      <div className="px-4 pt-3 pb-3 border-b border-gray-100">
-        <label className="block text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1.5">
+      <div className="px-5 pt-5 pb-5 border-b border-gray-100">
+        <label className="block text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2.5">
           {t('customerLabel')}
-          <kbd className="ms-2 normal-case text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1 py-0.5 text-indigo-600 tracking-normal">
+          <kbd className="ms-2 normal-case text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-indigo-600 tracking-normal">
             {POS_SHORTCUTS.CUSTOMER_SEARCH}
           </kbd>
         </label>
@@ -90,20 +91,20 @@ export default function CheckoutPanel({
           value={customerName}
           onChange={(e) => onCustomerNameChange(e.target.value)}
           placeholder={t('customerPlaceholder')}
-          className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-colors placeholder:text-gray-400"
+          className="w-full px-3.5 py-3 border border-gray-200 rounded-xl text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-colors placeholder:text-gray-400"
         />
       </div>
 
       {/* Order totals */}
-      <div className="px-4 pt-3 pb-3 border-b border-gray-100 space-y-2">
+      <div className="px-5 pt-4 pb-4 border-b border-gray-100 space-y-3.5">
         <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-500">{t('subtotal')}</span>
-          <span className="text-base font-medium tabular-nums text-gray-700">{formatCurrency(subtotal)}</span>
+          <span className="text-sm font-medium text-gray-500">{t('subtotal')}</span>
+          <span className="text-base font-semibold tabular-nums text-gray-700">{formatCurrency(subtotal)}</span>
         </div>
         <div className="flex justify-between items-center">
-          <span className="text-sm text-gray-500 flex items-center gap-1.5">
+          <span className="text-sm font-medium text-gray-500 flex items-center gap-1.5">
             {t('discount')}
-            <kbd className="text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1 py-0.5 text-indigo-600">
+            <kbd className="text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-indigo-600">
               {POS_SHORTCUTS.APPLY_DISCOUNT}
             </kbd>
           </span>
@@ -114,25 +115,25 @@ export default function CheckoutPanel({
       </div>
 
       {/* TOTAL — dominant visual */}
-      <div className="px-4 py-4 border-b border-gray-100">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-1">{t('total')}</p>
+      <div className="px-5 py-5 border-b border-gray-100">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">{t('total')}</p>
         <p className="text-5xl font-black text-gray-900 tracking-tight tabular-nums leading-none">
           {formatCurrency(total)}
         </p>
         {itemCount > 0 && (
-          <p className="text-sm text-gray-400 mt-2">{t('itemsInCart', { count: itemCount })}</p>
+          <p className="text-sm text-gray-400 mt-3">{t('itemsInCart', { count: itemCount })}</p>
         )}
       </div>
 
       {/* Payment method — inline 2×2 grid */}
-      <div className="px-4 pt-3 pb-3 border-b border-gray-100">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">
+      <div className="px-5 pt-5 pb-5 border-b border-gray-100">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">
           {t('paymentMethod')}
-          <kbd className="ms-2 normal-case text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1 py-0.5 text-indigo-600 tracking-normal">
+          <kbd className="ms-2 normal-case text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-indigo-600 tracking-normal">
             {POS_SHORTCUTS.PAYMENT_METHOD}
           </kbd>
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {PAYMENT_CONFIGS.map(({ method, labelKey, icon }) => {
             const active = paymentMethod === method;
             return (
@@ -140,13 +141,13 @@ export default function CheckoutPanel({
                 key={method}
                 type="button"
                 onClick={() => onPaymentMethodChange(method)}
-                className={`flex flex-col items-center justify-center gap-2 py-3.5 px-2 rounded-xl border-2 font-semibold text-sm transition-all ${
+                className={`flex flex-col items-center justify-center gap-2.5 py-5 px-2 rounded-xl border-2 font-semibold text-sm transition-all ${
                   active
                     ? 'border-indigo-600 bg-indigo-600 text-white shadow-md'
                     : 'border-gray-200 bg-white text-gray-500 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600'
                 }`}
               >
-                <span className={active ? 'text-white' : 'text-gray-400'}>{icon}</span>
+                <span className={`${active ? 'text-white' : 'text-gray-400'} [&>svg]:w-6 [&>svg]:h-6`}>{icon}</span>
                 {t(labelKey)}
               </button>
             );
@@ -156,7 +157,7 @@ export default function CheckoutPanel({
 
       {/* Error */}
       {error && (
-        <div className="mx-4 mt-3 flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2.5 rounded-lg">
+        <div className="mx-5 mt-4 flex items-start gap-2 text-sm text-red-600 bg-red-50 border border-red-200 px-3.5 py-3 rounded-xl">
           <svg className="w-3.5 h-3.5 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
@@ -168,7 +169,7 @@ export default function CheckoutPanel({
       <div className="flex-1" />
 
       {/* Complete Sale */}
-      <div className="px-4 pb-4 pt-3">
+      <div className="px-5 pb-5 pt-4">
         {heldCount > 0 && (
           <p className="text-sm text-center text-amber-700 font-medium mb-2">
             {t('heldCount', { count: heldCount })} · F6

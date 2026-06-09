@@ -4,10 +4,13 @@ import * as api from '../api/sessions';
 import type { CashierSessionResponse } from '../types';
 import { useAuthStore } from '../store/auth';
 import { useSessionStore } from '../store/session';
-import { formatCurrency } from '../utils/currency';
+import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { useFormatDate } from '../hooks/useFormatDate';
 
 export default function Sessions() {
   const { t } = useTranslation('sessions');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatTime, formatDateTime } = useFormatDate();
   const user = useAuthStore((s) => s.user);
   const active = useSessionStore((s) => s.session);
   const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
@@ -47,7 +50,7 @@ export default function Sessions() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-base">
             <div><p className="text-green-600">{t('cashierLabel')}</p><p className="font-medium text-green-900">{active.employeeFullName}</p></div>
-            <div><p className="text-green-600">{t('openedAtLabel')}</p><p className="font-medium text-green-900">{new Date(active.openedAt).toLocaleTimeString()}</p></div>
+            <div><p className="text-green-600">{t('openedAtLabel')}</p><p className="font-medium text-green-900">{formatTime(active.openedAt)}</p></div>
             <div><p className="text-green-600">{t('openingCashLabel')}</p><p className="font-medium text-green-900">{formatCurrency(active.openingCash)}</p></div>
             <div><p className="text-green-600">{t('statusLabel')}</p>{statusBadge(active.status)}</div>
           </div>
@@ -75,11 +78,11 @@ export default function Sessions() {
                 <tbody className="divide-y divide-gray-50">
                   {sessions.map((s) => (
                     <tr key={s.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 text-gray-400">#{s.id}</td>
+                      <td className="px-6 py-4 text-gray-400">#{localizeDigits(String(s.id))}</td>
                       <td className="px-6 py-4 font-medium text-gray-900">{s.employeeFullName}</td>
                       <td className="px-6 py-4">{statusBadge(s.status)}</td>
-                      <td className="px-6 py-4 text-gray-500">{new Date(s.openedAt).toLocaleString()}</td>
-                      <td className="px-6 py-4 text-gray-500">{s.closedAt ? new Date(s.closedAt).toLocaleString() : '—'}</td>
+                      <td className="px-6 py-4 text-gray-500">{formatDateTime(s.openedAt)}</td>
+                      <td className="px-6 py-4 text-gray-500">{s.closedAt ? formatDateTime(s.closedAt) : '—'}</td>
                       <td className="px-6 py-4 text-end">{formatCurrency(s.openingCash)}</td>
                       <td className="px-6 py-4 text-end">{s.closingCash != null ? formatCurrency(s.closingCash) : '—'}</td>
                     </tr>

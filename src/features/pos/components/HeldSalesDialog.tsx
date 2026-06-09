@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../../../components/Modal';
-import { formatCurrency } from '../../../utils/currency';
+import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
+import { useFormatDate } from '../../../hooks/useFormatDate';
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
 import { POS_SHORTCUTS } from '../posShortcuts';
 import type { HeldSale } from '../hooks/useCart';
@@ -20,6 +21,8 @@ function heldTotal(held: HeldSale): number {
 /** Opened by F6 when the cart is empty — resumes a previously held sale (in-memory only). */
 export default function HeldSalesDialog({ heldSales, onResume, onClose }: Props) {
   const { t } = useTranslation('pos');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatTime } = useFormatDate();
   const [highlighted, setHighlighted] = useState(0);
   const [trackedCount, setTrackedCount] = useState(heldSales.length);
 
@@ -55,11 +58,11 @@ export default function HeldSalesDialog({ heldSales, onResume, onClose }: Props)
               className={`w-full flex items-center justify-between gap-3 px-4 py-3 text-start transition-colors ${index === highlighted ? 'bg-indigo-50' : 'hover:bg-gray-50'}`}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-base font-semibold text-indigo-600">
-                {index + 1}
+                {localizeDigits(String(index + 1))}
               </span>
               <div className="flex-1">
                 <p className="text-base font-medium text-gray-900">{t('heldSaleLabel', { id: held.id })}</p>
-                <p className="text-base text-gray-500">{t('heldSaleItems', { count: held.items.length })} · {new Date(held.heldAt).toLocaleTimeString()}</p>
+                <p className="text-base text-gray-500">{localizeDigits(t('heldSaleItems', { count: held.items.length }))} · {formatTime(held.heldAt)}</p>
               </div>
               <p className="text-base font-semibold text-indigo-600">{formatCurrency(heldTotal(held))}</p>
             </button>

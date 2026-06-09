@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { CartItem } from '../../../types';
-import { formatCurrency } from '../../../utils/currency';
+import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 
 interface Props {
   items: CartItem[];
@@ -15,6 +15,7 @@ interface Props {
  */
 export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
   const { t } = useTranslation('pos');
+  const { formatCurrency, localizeDigits } = useFormatCurrency();
 
   if (items.length === 0) {
     return (
@@ -72,7 +73,7 @@ export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
                 >
                   {/* Line number */}
                   <td className={`ps-3 pe-2 py-2.5 text-center text-xs font-mono tabular-nums ${selected ? 'text-indigo-200' : 'text-gray-400'}`}>
-                    {index + 1}
+                    {localizeDigits(String(index + 1))}
                   </td>
 
                   {/* Barcode */}
@@ -95,7 +96,7 @@ export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
                     <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
                       selected ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-900'
                     }`}>
-                      {item.quantity}
+                      {localizeDigits(String(item.quantity))}
                     </span>
                   </td>
 
