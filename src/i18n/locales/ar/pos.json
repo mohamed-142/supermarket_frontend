@@ -27,6 +27,7 @@
   "completeSaleBtn": "إتمام البيع",
   "itemsInCart": "{{count}} عناصر في السلة",
   "cartItems": "{{count}} عناصر",
+  "readyToScan": "جاهز للمسح",
   "emptyCart": "السلة فارغة",
   "scanPrompt": "امسح باركود أو اضغط F3 للبحث",
   "subtotal": "المجموع الجزئي",

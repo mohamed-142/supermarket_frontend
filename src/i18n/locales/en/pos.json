@@ -27,6 +27,7 @@
   "completeSaleBtn": "Complete Sale",
   "itemsInCart": "{{count}} items in cart",
   "cartItems": "{{count}} items",
+  "readyToScan": "Ready to Scan",
   "emptyCart": "Cart is empty",
   "scanPrompt": "Scan a barcode or press F3 to search",
   "subtotal": "Subtotal",
