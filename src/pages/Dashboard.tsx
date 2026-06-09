@@ -1,18 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth';
+import { useSessionStore } from '../store/session';
 import * as productsApi from '../api/products';
 import * as categoriesApi from '../api/categories';
-import * as sessionsApi from '../api/sessions';
-import type { CashierSessionResponse } from '../types';
 import { formatCurrency } from '../utils/currency';
 
 export default function Dashboard() {
   const { t } = useTranslation('dashboard');
   const user = useAuthStore((s) => s.user);
+  const activeSession = useSessionStore((s) => s.session);
   const [productCount, setProductCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
-  const [activeSession, setActiveSession] = useState<CashierSessionResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,17 +23,11 @@ export default function Dashboard() {
         ]);
         setProductCount(prodRes.data.data.length);
         setCategoryCount(catRes.data.data.length);
-        try {
-          const sessionRes = await sessionsApi.getActive();
-          setActiveSession(sessionRes.data.data);
-        } catch {
-          setActiveSession(null);
-        }
       } finally {
         setLoading(false);
       }
     };
-    load();
+    void load();
   }, []);
 
   const stats = [

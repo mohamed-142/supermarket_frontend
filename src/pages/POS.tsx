@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as productsApi from '../api/products';
 import * as salesApi from '../api/sales';
-import * as sessionsApi from '../api/sessions';
-import type { CashierSessionResponse, PaymentMethod, ProductResponse, SaleResponse } from '../types';
+import type { PaymentMethod, ProductResponse, SaleResponse } from '../types';
+import { useSessionStore } from '../store/session';
 import Receipt from '../components/Receipt';
 import { useCart } from '../features/pos/hooks/useCart';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
@@ -16,21 +16,19 @@ import QuantityDialog from '../features/pos/components/QuantityDialog';
 import DiscountDialog from '../features/pos/components/DiscountDialog';
 import HeldSalesDialog from '../features/pos/components/HeldSalesDialog';
 import PriceCheckDialog from '../features/pos/components/PriceCheckDialog';
-import PaymentMethodDialog from '../features/pos/components/PaymentMethodDialog';
 import ShortcutHintsBar from '../features/pos/components/ShortcutHintsBar';
+import POSHeader from '../features/pos/components/POSHeader';
+import NoSessionOverlay from '../features/pos/components/NoSessionOverlay';
 
-type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'payment' | 'priceCheck' | null;
+type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'priceCheck' | null;
 
-/**
- * Keyboard-first POS screen. The cashier never browses products — every flow
- * starts and ends at the barcode input. All cart mutation, navigation and
- * checkout actions are reachable through the global POS shortcut scope
- * (see posShortcuts.ts); the mouse is only needed for rare admin actions.
- */
+const PAYMENT_CYCLE: PaymentMethod[] = ['CASH', 'CARD', 'INSTAPAY', 'WALLET'];
+
 export default function POS() {
   const { t } = useTranslation('pos');
-  const [session, setSession] = useState<CashierSessionResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const session = useSessionStore((s) => s.session);
+  const sessionLoading = useSessionStore((s) => s.loading);
+  const fetchActive = useSessionStore((s) => s.fetchActive);
 
   const [barcode, setBarcode] = useState('');
   const [barcodeError, setBarcodeError] = useState('');
@@ -38,6 +36,7 @@ export default function POS() {
 
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
+  const [customerName, setCustomerName] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<SaleResponse | null>(null);
   const [error, setError] = useState('');
@@ -46,27 +45,28 @@ export default function POS() {
   const barcodeRef = useRef<HTMLInputElement>(null);
   const cart = useCart();
 
+  useEffect(() => {
+    if (!barcodeError) return;
+    const id = setTimeout(() => setBarcodeError(''), 8000);
+    return () => clearTimeout(id);
+  }, [barcodeError]);
+
   const refocusBarcode = useCallback(() => {
     setTimeout(() => barcodeRef.current?.focus(), 50);
   }, []);
 
-  useEffect(() => {
-    sessionsApi.getActive()
-      .then((r) => setSession(r.data.data))
-      .catch(() => setSession(null))
-      .finally(() => setLoading(false));
-  }, []);
+  useEffect(() => { void fetchActive(); }, [fetchActive]);
 
   useEffect(() => {
-    if (!loading) refocusBarcode();
-  }, [loading, refocusBarcode]);
+    if (!sessionLoading) refocusBarcode();
+  }, [sessionLoading, refocusBarcode]);
 
   const closeDialog = useCallback(() => {
     setDialog(null);
     refocusBarcode();
   }, [refocusBarcode]);
 
-  // --- Adding products -----------------------------------------------------
+  // --- Adding products -------------------------------------------------------
 
   const addProduct = useCallback((product: ProductResponse) => {
     setBarcodeError('');
@@ -102,7 +102,7 @@ export default function POS() {
     refocusBarcode();
   };
 
-  // --- Totals ---------------------------------------------------------------
+  // --- Totals ----------------------------------------------------------------
 
   const subtotal = cart.items.reduce((sum, c) => sum + Number(c.product.sellingPrice) * c.quantity, 0);
   const total = Math.max(0, subtotal - discount);
@@ -123,6 +123,7 @@ export default function POS() {
       setReceipt(res.data.data);
       cart.clear();
       setDiscount(0);
+      setCustomerName('');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? t('saleError'));
@@ -132,15 +133,22 @@ export default function POS() {
     }
   }, [session, cart, discount, paymentMethod, t, refocusBarcode]);
 
+  const cyclePaymentMethod = useCallback(() => {
+    setPaymentMethod((current) => {
+      const idx = PAYMENT_CYCLE.indexOf(current);
+      return PAYMENT_CYCLE[(idx + 1) % PAYMENT_CYCLE.length]!;
+    });
+  }, []);
+
   // --- Global keyboard shortcuts ---------------------------------------------
 
   const selectedItem = cart.selectedIndex >= 0 ? cart.items[cart.selectedIndex] : undefined;
 
   useKeyboardShortcuts('pos', {
-    [POS_SHORTCUTS.PRODUCT_SEARCH]: { handler: () => setDialog('search') },
-    [POS_SHORTCUTS.EDIT_QUANTITY]: { handler: () => { if (selectedItem) setDialog('quantity'); } },
-    [POS_SHORTCUTS.DELETE_LINE]: { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
-    [POS_SHORTCUTS.APPLY_DISCOUNT]: { handler: () => setDialog('discount') },
+    [POS_SHORTCUTS.PRODUCT_SEARCH]:  { handler: () => setDialog('search') },
+    [POS_SHORTCUTS.EDIT_QUANTITY]:   { handler: () => { if (selectedItem) setDialog('quantity'); } },
+    [POS_SHORTCUTS.DELETE_LINE]:     { handler: () => { if (cart.selectedIndex >= 0) cart.removeAt(cart.selectedIndex); } },
+    [POS_SHORTCUTS.APPLY_DISCOUNT]:  { handler: () => setDialog('discount') },
     [POS_SHORTCUTS.HOLD_SALE]: {
       handler: () => {
         if (cart.items.length === 0) {
@@ -152,14 +160,21 @@ export default function POS() {
         }
       },
     },
-    [POS_SHORTCUTS.PAYMENT_METHOD]: { handler: () => setDialog('payment') },
-    [POS_SHORTCUTS.COMPLETE_SALE]: { handler: () => { void handleCheckout(); } },
-    [POS_SHORTCUTS.PRICE_CHECK]: { handler: () => setDialog('priceCheck') },
-    [POS_SHORTCUTS.NAV_UP]: { handler: () => cart.moveSelection(-1) },
-    [POS_SHORTCUTS.NAV_DOWN]: { handler: () => cart.moveSelection(1) },
+    [POS_SHORTCUTS.CUSTOMER_SEARCH]: {
+      handler: () => {
+        const el = document.getElementById('customer-input') as HTMLInputElement | null;
+        el?.focus();
+        el?.select();
+      },
+    },
+    [POS_SHORTCUTS.PRICE_CHECK]:     { handler: () => setDialog('priceCheck') },
+    [POS_SHORTCUTS.PAYMENT_METHOD]:  { handler: cyclePaymentMethod },
+    [POS_SHORTCUTS.COMPLETE_SALE]:   { handler: () => { void handleCheckout(); } },
+    [POS_SHORTCUTS.NAV_UP]:          { handler: () => cart.moveSelection(-1) },
+    [POS_SHORTCUTS.NAV_DOWN]:        { handler: () => cart.moveSelection(1) },
   }, dialog === null);
 
-  if (loading) {
+  if (sessionLoading) {
     return (
       <div className="flex items-center justify-center h-full">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
@@ -168,27 +183,16 @@ export default function POS() {
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex flex-1 overflow-hidden">
-        {/* Center: scanner + cart */}
-        <div className="flex-1 flex flex-col p-6 overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
-            {session ? (
-              <span className="inline-flex items-center gap-1.5 text-sm bg-green-100 text-green-700 px-3 py-1 rounded-full font-medium">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-                </span>
-                {t('sessionActive', { id: session.id })}
-              </span>
-            ) : (
-              <span className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full font-medium">
-                {t('noSession')}
-              </span>
-            )}
-          </div>
+    <div className="relative flex flex-col h-full overflow-hidden">
 
+      {/* Dark header bar — session info, clock, held counter */}
+      <POSHeader session={session} heldCount={cart.heldSales.length} />
+
+      {/* Main two-column layout */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+
+        {/* Left: barcode input + cart */}
+        <div className="flex-1 flex flex-col min-h-0 p-3 gap-2">
           <BarcodeInput
             ref={barcodeRef}
             value={barcode}
@@ -198,24 +202,23 @@ export default function POS() {
             error={barcodeError}
           />
 
-          <CartGrid items={cart.items} selectedIndex={cart.selectedIndex} onSelectRow={cart.setSelectedIndex} />
-
-          <div className="min-h-[2rem] mt-2 flex items-center">
-            {selectedItem && (
-              <p className="text-xs text-gray-400">
-                {t('selectedLineHint', { name: selectedItem.product.name, qtyKey: POS_SHORTCUTS.EDIT_QUANTITY, removeKey: POS_SHORTCUTS.DELETE_LINE })}
-              </p>
-            )}
-          </div>
+          <CartGrid
+            items={cart.items}
+            selectedIndex={cart.selectedIndex}
+            onSelectRow={cart.setSelectedIndex}
+          />
         </div>
 
+        {/* Right: checkout panel */}
         <CheckoutPanel
           subtotal={subtotal}
           discount={discount}
           total={total}
           itemCount={cart.items.length}
           paymentMethod={paymentMethod}
-          onOpenPaymentMethod={() => setDialog('payment')}
+          onPaymentMethodChange={setPaymentMethod}
+          customerName={customerName}
+          onCustomerNameChange={setCustomerName}
           heldCount={cart.heldSales.length}
           error={error}
           submitting={submitting}
@@ -224,8 +227,13 @@ export default function POS() {
         />
       </div>
 
+      {/* Compact shortcut reference strip */}
       <ShortcutHintsBar />
 
+      {/* No-session blocking overlay */}
+      {!session && <NoSessionOverlay />}
+
+      {/* Dialogs */}
       {dialog === 'search' && (
         <ProductSearchDialog onSelect={handleProductPicked} onClose={closeDialog} />
       )}
@@ -242,13 +250,6 @@ export default function POS() {
         <DiscountDialog
           current={discount}
           onConfirm={(amount) => { setDiscount(amount); closeDialog(); }}
-          onClose={closeDialog}
-        />
-      )}
-
-      {dialog === 'payment' && (
-        <PaymentMethodDialog
-          onSelect={(method) => { setPaymentMethod(method); closeDialog(); }}
           onClose={closeDialog}
         />
       )}

@@ -3,31 +3,28 @@ import { useTranslation } from 'react-i18next';
 import * as api from '../api/sessions';
 import type { CashierSessionResponse } from '../types';
 import { useAuthStore } from '../store/auth';
+import { useSessionStore } from '../store/session';
 import { formatCurrency } from '../utils/currency';
 
 export default function Sessions() {
   const { t } = useTranslation('sessions');
   const user = useAuthStore((s) => s.user);
+  const active = useSessionStore((s) => s.session);
   const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
-  const [active, setActive] = useState<CashierSessionResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
+    if (user?.role !== 'ADMIN') { setLoading(false); return; }
     setLoading(true);
     try {
-      const promises: Promise<unknown>[] = [
-        api.getActive().then((r) => setActive(r.data.data)).catch(() => setActive(null)),
-      ];
-      if (user?.role === 'ADMIN') {
-        promises.push(api.getAll().then((r) => setSessions(r.data.data)));
-      }
-      await Promise.all(promises);
+      const res = await api.getAll();
+      setSessions(res.data.data);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(); }, []);
 
   const statusBadge = (status: string) => (
     <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${status === 'OPEN' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>

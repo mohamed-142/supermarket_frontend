@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * Always-visible scanner input — the anchor of the keyboard-first workflow.
+ * Always-visible, auto-focused scanner input — the anchor of the keyboard-first workflow.
  * USB barcode scanners behave like fast keyboard typists followed by Enter,
  * so a plain controlled text input wired to onSubmit handles them natively.
  */
@@ -21,11 +21,8 @@ const BarcodeInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, onS
 
   const setRefs = (node: HTMLInputElement | null) => {
     inputRef.current = node;
-    if (typeof ref === 'function') {
-      ref(node);
-    } else if (ref) {
-      ref.current = node;
-    }
+    if (typeof ref === 'function') ref(node);
+    else if (ref) ref.current = node;
   };
 
   useEffect(() => {
@@ -33,6 +30,7 @@ const BarcodeInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, onS
       if (e.key === POS_SHORTCUTS.FOCUS_BARCODE && document.activeElement !== inputRef.current) {
         e.preventDefault();
         inputRef.current?.focus();
+        inputRef.current?.select();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -47,39 +45,56 @@ const BarcodeInput = forwardRef<HTMLInputElement, Props>(({ value, onChange, onS
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-4">
-      <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('barcodeLabel')}</label>
+    <form onSubmit={handleSubmit} className="shrink-0">
       <div className="relative">
-        <span className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none text-gray-400">
+        {/* Barcode icon */}
+        <span className="absolute inset-y-0 start-0 flex items-center ps-3.5 pointer-events-none text-gray-400">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 4.5h1.5v15h-1.5V4.5zm3 0h.75v15h-.75V4.5zm2.25 0h1.5v15h-1.5V4.5zm3 0h.75v15H12V4.5zm2.25 0h1.5v15h-1.5V4.5zm3 0h.75v15h-.75V4.5zm2.25 0h1.5v15h-1.5V4.5z" />
+            <path strokeLinecap="round" strokeLinejoin="round"
+              d="M3.75 4.5h1.5v15h-1.5V4.5zm3 0h.75v15h-.75V4.5zm2.25 0h1.5v15h-1.5V4.5zm3 0h.75v15H12V4.5zm2.25 0h1.5v15h-1.5V4.5zm3 0h.75v15h-.75V4.5zm2.25 0h1.5v15h-1.5V4.5z" />
           </svg>
         </span>
+
         <input
           ref={setRefs}
+          id="barcode-input"
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t('barcodePlaceholder')}
           disabled={disabled}
-          className="w-full ps-10 pe-10 py-3 border border-gray-200 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono tracking-wider disabled:bg-gray-50 placeholder:font-sans placeholder:text-base placeholder:tracking-normal placeholder:text-gray-400 transition-colors"
           autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className={`w-full ps-11 pe-20 py-3.5 border rounded-xl text-base font-mono tracking-widest outline-none transition-all disabled:bg-gray-50 placeholder:font-sans placeholder:tracking-normal placeholder:text-gray-400 ${
+            error
+              ? 'border-red-300 bg-red-50 focus:ring-2 focus:ring-red-400 focus:border-red-400'
+              : 'border-gray-200 bg-white focus:ring-2 focus:ring-green-500 focus:border-green-500'
+          }`}
         />
-        {disabled ? (
-          <span className="absolute inset-y-0 end-0 flex items-center pe-3 pointer-events-none">
+
+        {/* Right-side status */}
+        <span className="absolute inset-y-0 end-0 flex items-center pe-3 gap-2">
+          {disabled ? (
             <svg className="animate-spin w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
             </svg>
-          </span>
-        ) : (
-          <kbd className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-gray-500">
-            {POS_SHORTCUTS.FOCUS_BARCODE}
-          </kbd>
-        )}
+          ) : (
+            <kbd className="text-xs font-mono font-bold bg-gray-100 border border-gray-200 rounded px-1.5 py-0.5 text-gray-500">
+              {POS_SHORTCUTS.FOCUS_BARCODE}
+            </kbd>
+          )}
+        </span>
       </div>
+
       {error && (
-        <p className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 px-3 py-2 rounded-lg">{error}</p>
+        <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1.5">
+          <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          </svg>
+          {error}
+        </p>
       )}
     </form>
   );

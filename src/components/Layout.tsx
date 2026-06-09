@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/auth';
 import { useLanguageStore } from '../store/language';
+import { useSessionStore } from '../store/session';
 import LanguageToggle from './LanguageToggle';
 import Modal from './Modal';
 import * as sessionsApi from '../api/sessions';
-import type { CashierSessionResponse } from '../types';
 import { formatCurrency } from '../utils/currency';
 
 export default function Layout() {
@@ -19,7 +19,8 @@ export default function Layout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(() => localStorage.getItem('sidebar_open') !== 'false');
 
-  const [activeSession, setActiveSession] = useState<CashierSessionResponse | null>(null);
+  const activeSession = useSessionStore((s) => s.session);
+  const fetchActive = useSessionStore((s) => s.fetchActive);
   const [modal, setModal] = useState<'open' | 'close' | null>(null);
   const [openingCash, setOpeningCash] = useState('0');
   const [closingCash, setClosingCash] = useState('');
@@ -30,11 +31,7 @@ export default function Layout() {
     localStorage.setItem('sidebar_open', String(sidebarOpen));
   }, [sidebarOpen]);
 
-  const loadSession = () => {
-    sessionsApi.getActive().then((r) => setActiveSession(r.data.data)).catch(() => setActiveSession(null));
-  };
-
-  useEffect(() => { loadSession(); }, []);
+  useEffect(() => { void fetchActive(); }, [fetchActive]);
 
   const handleOpen = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +40,7 @@ export default function Layout() {
     try {
       await sessionsApi.openSession(parseFloat(openingCash));
       setModal(null);
-      loadSession();
+      void fetchActive();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? ts('openError'));
@@ -64,7 +61,7 @@ export default function Layout() {
     try {
       await sessionsApi.closeSession(activeSession.id, parseFloat(closingCash));
       setModal(null);
-      loadSession();
+      void fetchActive();
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? ts('closeError'));
