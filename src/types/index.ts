@@ -157,3 +157,30 @@ export interface CartItem {
   product: ProductResponse;
   quantity: number;
 }
+
+export interface CustomerResponse {
+  id: number;
+  customerCode: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  accountBalance: number;
+  creditLimit: number;
+  isCreditEnabled: boolean;
+  isAppEnabled: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerAddressResponse {
+  id: number;
+  customerId: number;
+  label: string;
+  addressLine: string;
+  city: string;
+  notes: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

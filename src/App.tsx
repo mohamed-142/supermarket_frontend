@@ -9,6 +9,7 @@ import Employees from './pages/Employees';
 import POS from './pages/POS';
 import Sessions from './pages/Sessions';
 import Reports from './pages/Reports';
+import Customers from './pages/Customers';
 
 export default function App() {
   return (
@@ -41,6 +42,10 @@ export default function App() {
           <Route
             path="reports"
             element={<ProtectedRoute adminOnly><Reports /></ProtectedRoute>}
+          />
+          <Route
+            path="customers"
+            element={<ProtectedRoute adminOnly><Customers /></ProtectedRoute>}
           />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
