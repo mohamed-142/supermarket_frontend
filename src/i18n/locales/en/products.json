@@ -29,6 +29,7 @@
   "fieldUnitOfMeasure": "Unit of Measure",
   "fieldCategory": "Category",
   "fieldActive": "Active",
+  "allCategories": "All Categories",
   "selectCategory": "Select category…",
   "deleteConfirm": "Delete product \"{{name}}\"?",
   "deleteError": "Could not delete product"

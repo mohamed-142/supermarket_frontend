@@ -6,6 +6,8 @@ import { useAuthStore } from '../store/auth';
 import { useSessionStore } from '../store/session';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
+import Pagination from '../components/Pagination';
+import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 export default function Sessions() {
   const { t } = useTranslation('sessions');
@@ -13,21 +15,29 @@ export default function Sessions() {
   const { formatTime, formatDateTime } = useFormatDate();
   const user = useAuthStore((s) => s.user);
   const active = useSessionStore((s) => s.session);
-  const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
+  const [meta, setMeta] = useState(EMPTY_PAGE_META);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
+
+  const load = async (p = page, s = size) => {
     if (user?.role !== 'ADMIN') { setLoading(false); return; }
     setLoading(true);
     try {
-      const res = await api.getAll();
-      setSessions(res.data.data);
+      const res = await api.getAll({ page: p, size: s });
+      setSessions(res.data.data.items);
+      setMeta(res.data.data.meta);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(0, size); }, []);
+
+  const handlePageChange = (p: number) => { setPage(p); load(p, size); };
+  const handleSizeChange = (s: number) => { setSize(s); setPage(0); load(0, s); };
 
   const statusBadge = (status: string) => (
     <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${status === 'OPEN' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
@@ -60,7 +70,9 @@ export default function Sessions() {
       {user?.role === 'ADMIN' && (
         <>
           {loading ? (
-            <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" /></div>
+            <div className="flex justify-center py-20">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
+            </div>
           ) : (
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
               <table className="w-full text-base">
@@ -89,12 +101,20 @@ export default function Sessions() {
                   ))}
                 </tbody>
               </table>
-              {sessions.length === 0 && <p className="text-center py-10 text-gray-400">{t('noSessions')}</p>}
+              {sessions.length === 0 && (
+                <p className="text-center py-10 text-gray-400">{t('noSessions')}</p>
+              )}
+              {meta.totalPages > 0 && (
+                <Pagination
+                  meta={meta}
+                  onPageChange={handlePageChange}
+                  onSizeChange={handleSizeChange}
+                />
+              )}
             </div>
           )}
         </>
       )}
-
     </div>
   );
 }

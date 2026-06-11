@@ -8,6 +8,7 @@ import type enEmployees from './locales/en/employees.json';
 import type enPos from './locales/en/pos.json';
 import type enSessions from './locales/en/sessions.json';
 import type enReports from './locales/en/reports.json';
+import type enCustomers from './locales/en/customers.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -23,6 +24,7 @@ declare module 'i18next' {
       pos: typeof enPos;
       sessions: typeof enSessions;
       reports: typeof enReports;
+      customers: typeof enCustomers;
     };
   }
 }

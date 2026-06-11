@@ -46,5 +46,22 @@
   "isDefault": "افتراضي",
   "showing": "عرض {{from}}–{{to}} من {{total}}",
   "prevPage": "السابق",
-  "nextPage": "التالي"
+  "nextPage": "التالي",
+  "btnLedger": "السجل المالي",
+  "ledgerTitle": "السجل المالي — {{name}}",
+  "noLedgerEntries": "لا توجد حركات بعد.",
+  "newLedgerEntry": "+ تسجيل حركة",
+  "addLedgerTitle": "تسجيل حركة مالية",
+  "colType": "النوع",
+  "colAmount": "المبلغ",
+  "colBalanceAfter": "الرصيد بعد",
+  "colCreatedBy": "بواسطة",
+  "fieldTransactionType": "نوع الحركة",
+  "fieldAmount": "المبلغ",
+  "amountHint": "موجب = إضافة للرصيد. سالب = خصم من الرصيد.",
+  "typeSALE": "بيع",
+  "typePAYMENT": "دفعة",
+  "typeREFUND": "استرداد",
+  "typeREVERSAL": "عكس",
+  "typeADJUSTMENT": "تسوية"
 }

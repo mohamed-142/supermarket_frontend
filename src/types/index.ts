@@ -5,6 +5,24 @@ export interface ApiResponse<T> {
   timestamp: string;
 }
 
+export interface PageMeta {
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
+export interface PagedResponse<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
+export interface PageParams {
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
 export interface AuthResponse {
   id: number;
   token: string;
@@ -30,7 +48,7 @@ export interface ProductResponse {
   costPrice: number;
   stockQuantity: number;
   minimumStockLevel: number;
-  unitOfMeasure: string;
+  unitOfMeasure: UnitOfMeasure;
   categoryId: number;
   categoryName: string;
   isActive: boolean;
@@ -46,6 +64,19 @@ export interface EmployeeResponse {
   createdAt: string;
   updatedAt: string;
 }
+
+export type UnitOfMeasure =
+  | 'PIECE' | 'KILOGRAM' | 'GRAM' | 'LITER' | 'MILLILITER'
+  | 'BOTTLE' | 'CAN' | 'BOX' | 'BAG' | 'PACK'
+  | 'JAR' | 'CARTON' | 'TIN' | 'TUBE' | 'TUB'
+  | 'BLOCK' | 'BUNCH' | 'ROLL' | 'DOZEN' | 'DECK' | 'CARD';
+
+export const UNIT_OF_MEASURE_OPTIONS: UnitOfMeasure[] = [
+  'PIECE', 'KILOGRAM', 'GRAM', 'LITER', 'MILLILITER',
+  'BOTTLE', 'CAN', 'BOX', 'BAG', 'PACK',
+  'JAR', 'CARTON', 'TIN', 'TUBE', 'TUB',
+  'BLOCK', 'BUNCH', 'ROLL', 'DOZEN', 'DECK', 'CARD',
+];
 
 export type SessionStatus = 'OPEN' | 'CLOSED';
 export type PaymentMethod = 'CASH' | 'CARD' | 'WALLET' | 'INSTAPAY';
@@ -181,6 +212,24 @@ export interface CustomerAddressResponse {
   city: string;
   notes: string | null;
   isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LedgerTransactionType = 'SALE' | 'PAYMENT' | 'REFUND' | 'REVERSAL' | 'ADJUSTMENT';
+
+export interface CustomerLedgerResponse {
+  id: number;
+  customerId: number;
+  sessionId: number | null;
+  transactionType: LedgerTransactionType;
+  referenceType: string | null;
+  referenceId: number | null;
+  amount: number;
+  balanceAfter: number;
+  notes: string | null;
+  createdByEmployeeId: number;
+  createdByEmployeeName: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -5,8 +5,10 @@ import { useFormatDate } from '../hooks/useFormatDate';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
+import Pagination from '../components/Pagination';
 import * as api from '../api/categories';
 import type { CategoryResponse } from '../types';
+import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 interface FormState {
   name: string;
@@ -21,6 +23,9 @@ export default function Categories() {
   const { localizeDigits } = useFormatCurrency();
   const { formatDate } = useFormatDate();
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [meta, setMeta] = useState(EMPTY_PAGE_META);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState<'create' | 'edit' | null>(null);
   const [selected, setSelected] = useState<CategoryResponse | null>(null);
@@ -29,15 +34,19 @@ export default function Categories() {
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<CategoryResponse | null>(null);
 
-  const load = async () => {
+  const load = async (p = page, s = size) => {
     setLoading(true);
     try {
-      const res = await api.getAll();
-      setCategories(res.data.data);
+      const res = await api.getAll({ page: p, size: s });
+      setCategories(res.data.data.items);
+      setMeta(res.data.data.meta);
     } finally {
       setLoading(false);
     }
   };
+
+  const handlePageChange = (p: number) => { setPage(p); load(p, size); };
+  const handleSizeChange = (s: number) => { setSize(s); setPage(0); load(0, s); };
 
   useEffect(() => { load(); }, []);
 
@@ -88,7 +97,7 @@ export default function Categories() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: categories.length })}</p>
+          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: meta.totalElements })}</p>
         </div>
         <button
           onClick={openCreate}
@@ -135,6 +144,7 @@ export default function Categories() {
               ))}
             </tbody>
           </table>
+          <Pagination meta={meta} onPageChange={handlePageChange} onSizeChange={handleSizeChange} />
         </div>
       )}
 

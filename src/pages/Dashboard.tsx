@@ -24,8 +24,8 @@ export default function Dashboard() {
           productsApi.getAll(),
           categoriesApi.getAll(),
         ]);
-        setProductCount(prodRes.data.data.length);
-        setCategoryCount(catRes.data.data.length);
+        setProductCount(prodRes.data.data.meta.totalElements);
+        setCategoryCount(catRes.data.data.meta.totalElements);
       } finally {
         setLoading(false);
       }

@@ -13,7 +13,7 @@ export default function Layout() {
   const { t } = useTranslation('layout');
   const { t: ts } = useTranslation('sessions');
   const { user, logout } = useAuthStore();
-  const { formatCurrency, localizeDigits, language } = useFormatCurrency();
+  const { formatCurrency, language } = useFormatCurrency();
   const { formatTime } = useFormatDate();
   const navigate = useNavigate();
   const isRTL = language === 'ar';

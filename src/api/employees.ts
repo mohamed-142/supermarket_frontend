@@ -1,5 +1,5 @@
 import client from './client';
-import type { ApiResponse, EmployeeResponse } from '../types';
+import type { ApiResponse, PagedResponse, EmployeeResponse } from '../types';
 
 export interface CreateEmployeePayload {
   username: string;
@@ -13,8 +13,18 @@ export interface UpdateEmployeePayload {
   role: 'ADMIN' | 'CASHIER';
 }
 
-export const getAll = () =>
-  client.get<ApiResponse<EmployeeResponse[]>>('/employees');
+export interface EmployeePageParams {
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+export const getAll = (params: EmployeePageParams = {}) => {
+  const { page = 0, size = 25, sort = 'fullName,asc' } = params;
+  return client.get<ApiResponse<PagedResponse<EmployeeResponse>>>('/employees', {
+    params: { page, size, sort },
+  });
+};
 
 export const getById = (id: number) =>
   client.get<ApiResponse<EmployeeResponse>>(`/employees/${id}`);

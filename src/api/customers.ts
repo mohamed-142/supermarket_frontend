@@ -1,5 +1,5 @@
 import client from './client';
-import type { ApiResponse, CustomerResponse, CustomerAddressResponse } from '../types';
+import type { ApiResponse, PagedResponse, CustomerResponse, CustomerAddressResponse, CustomerLedgerResponse, LedgerTransactionType } from '../types';
 
 export interface CustomerPayload {
   fullName: string;
@@ -18,8 +18,20 @@ export interface CustomerAddressPayload {
   isDefault?: boolean;
 }
 
-export const getAll = () =>
-  client.get<ApiResponse<CustomerResponse[]>>('/customers');
+export interface CustomerPageParams {
+  page?: number;
+  size?: number;
+  sort?: string;
+  search?: string;
+  activeOnly?: boolean;
+}
+
+export const getAll = (params: CustomerPageParams = {}) => {
+  const { page = 0, size = 25, sort = 'fullName,asc', search, activeOnly } = params;
+  return client.get<ApiResponse<PagedResponse<CustomerResponse>>>('/customers', {
+    params: { page, size, sort, search, activeOnly },
+  });
+};
 
 export const getById = (id: number) =>
   client.get<ApiResponse<CustomerResponse>>(`/customers/${id}`);
@@ -44,3 +56,19 @@ export const updateAddress = (customerId: number, addressId: number, data: Parti
 
 export const removeAddress = (customerId: number, addressId: number) =>
   client.delete<ApiResponse<void>>(`/customers/${customerId}/addresses/${addressId}`);
+
+export interface LedgerEntryPayload {
+  transactionType: LedgerTransactionType;
+  amount: number;
+  notes?: string;
+}
+
+export const getLedger = (customerId: number, params: { page?: number; size?: number } = {}) => {
+  const { page = 0, size = 10 } = params;
+  return client.get<ApiResponse<PagedResponse<CustomerLedgerResponse>>>(`/customers/${customerId}/ledger`, {
+    params: { page, size },
+  });
+};
+
+export const createLedgerEntry = (customerId: number, data: LedgerEntryPayload) =>
+  client.post<ApiResponse<CustomerLedgerResponse>>(`/customers/${customerId}/ledger`, data);

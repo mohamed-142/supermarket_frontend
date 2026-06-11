@@ -29,6 +29,7 @@
   "fieldUnitOfMeasure": "وحدة القياس",
   "fieldCategory": "الفئة",
   "fieldActive": "نشط",
+  "allCategories": "جميع الفئات",
   "selectCategory": "اختر الفئة…",
   "deleteConfirm": "هل تريد حذف المنتج \"{{name}}\"؟",
   "deleteError": "تعذر حذف المنتج"

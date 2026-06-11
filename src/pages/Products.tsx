@@ -1,28 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
+import Pagination from '../components/Pagination';
 import * as api from '../api/products';
 import * as catApi from '../api/categories';
 import type { ProductResponse, CategoryResponse } from '../types';
+import { UNIT_OF_MEASURE_OPTIONS } from '../types';
 import type { ProductPayload } from '../api/products';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 const emptyForm: ProductPayload = {
   sku: '', barcode: '', name: '', description: '',
   sellingPrice: 0, costPrice: 0, stockQuantity: 0,
-  minimumStockLevel: 1, unitOfMeasure: 'PCS', categoryId: 0, isActive: true,
+  minimumStockLevel: 1, unitOfMeasure: 'PIECE', categoryId: 0, isActive: true,
 };
 
 export default function Products() {
   const { t } = useTranslation('products');
   const { t: tCommon } = useTranslation('common');
   const { formatCurrency, localizeDigits } = useFormatCurrency();
+
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
+  const [meta, setMeta] = useState(EMPTY_PAGE_META);
   const [loading, setLoading] = useState(true);
+
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<number | undefined>(undefined);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
+
   const [modal, setModal] = useState<'create' | 'edit' | null>(null);
   const [selected, setSelected] = useState<ProductResponse | null>(null);
   const [form, setForm] = useState<ProductPayload>(emptyForm);
@@ -30,23 +40,50 @@ export default function Products() {
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<ProductResponse | null>(null);
 
-  const load = async () => {
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const load = async (p = page, s = size, q = search, cat = categoryFilter) => {
     setLoading(true);
     try {
-      const [pRes, cRes] = await Promise.all([api.getAll(), catApi.getAll()]);
-      setProducts(pRes.data.data);
-      setCategories(cRes.data.data);
+      const [pRes, cRes] = await Promise.all([
+        api.getAll({ page: p, size: s, search: q || undefined, categoryId: cat }),
+        catApi.getAll({ size: 1000 }),
+      ]);
+      setProducts(pRes.data.data.items);
+      setMeta(pRes.data.data.meta);
+      setCategories(cRes.data.data.items);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(0, size, search, undefined); }, []);
 
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase()) ||
-    p.sku.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      setPage(0);
+      load(0, size, value, categoryFilter);
+    }, 350);
+  };
+
+  const handleCategoryChange = (catId: number | undefined) => {
+    setCategoryFilter(catId);
+    setPage(0);
+    load(0, size, search, catId);
+  };
+
+  const handlePageChange = (p: number) => {
+    setPage(p);
+    load(p, size, search, categoryFilter);
+  };
+
+  const handleSizeChange = (s: number) => {
+    setSize(s);
+    setPage(0);
+    load(0, s, search, categoryFilter);
+  };
 
   const openCreate = () => { setForm(emptyForm); setError(''); setModal('create'); };
   const openEdit = (p: ProductResponse) => {
@@ -74,7 +111,7 @@ export default function Products() {
       if (modal === 'create') await api.create(form);
       else if (selected) await api.update(selected.id, form);
       closeModal();
-      load();
+      load(page, size, search);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? tCommon('error'));
@@ -88,7 +125,7 @@ export default function Products() {
     try {
       await api.remove(deleteTarget.id);
       setDeleteTarget(null);
-      load();
+      load(page, size, search);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
@@ -97,8 +134,10 @@ export default function Products() {
   };
 
   const stockBadge = (p: ProductResponse) => {
-    if (p.stockQuantity <= 0) return <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-sm font-medium">{t('stockOut')}</span>;
-    if (p.stockQuantity <= p.minimumStockLevel) return <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">{t('stockLow')}</span>;
+    if (p.stockQuantity <= 0)
+      return <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-sm font-medium">{t('stockOut')}</span>;
+    if (p.stockQuantity <= p.minimumStockLevel)
+      return <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">{t('stockLow')}</span>;
     return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">{localizeDigits(String(p.stockQuantity))}</span>;
   };
 
@@ -107,7 +146,9 @@ export default function Products() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: products.length })}</p>
+          <p className="text-gray-500 text-base mt-0.5">
+            {t('subtitle', { count: meta.totalElements })}
+          </p>
         </div>
         <button
           onClick={openCreate}
@@ -117,14 +158,22 @@ export default function Products() {
         </button>
       </div>
 
-      <div className="mb-4">
+      <div className="flex gap-3 mb-4">
         <input
           type="text"
           placeholder={t('searchPlaceholder')}
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => handleSearchChange(e.target.value)}
           className="w-full max-w-sm px-4 py-2 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
         />
+        <select
+          value={categoryFilter ?? ''}
+          onChange={(e) => handleCategoryChange(e.target.value ? Number(e.target.value) : undefined)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
+        >
+          <option value="">{t('allCategories')}</option>
+          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
       </div>
 
       {loading ? (
@@ -149,7 +198,7 @@ export default function Products() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {filtered.map((p) => (
+              {products.map((p) => (
                 <tr key={p.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 font-mono text-sm text-gray-500">{p.barcode || '—'}</td>
                   <td className="px-4 py-3 font-medium text-gray-900">{p.name}</td>
@@ -176,8 +225,15 @@ export default function Products() {
               ))}
             </tbody>
           </table>
-          {filtered.length === 0 && (
+          {products.length === 0 && (
             <p className="text-center py-10 text-gray-400">{t('noProducts')}</p>
+          )}
+          {meta.totalPages > 0 && (
+            <Pagination
+              meta={meta}
+              onPageChange={handlePageChange}
+              onSizeChange={handleSizeChange}
+            />
           )}
         </div>
       )}
@@ -219,7 +275,9 @@ export default function Products() {
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldUnitOfMeasure')} *</label>
-              <input type="text" value={form.unitOfMeasure} onChange={(e) => setField('unitOfMeasure', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <select value={form.unitOfMeasure} onChange={(e) => setField('unitOfMeasure', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                {UNIT_OF_MEASURE_OPTIONS.map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldCategory')} *</label>

@@ -1,5 +1,5 @@
 import client from './client';
-import type { ApiResponse, ProductResponse } from '../types';
+import type { ApiResponse, PagedResponse, ProductResponse, UnitOfMeasure } from '../types';
 
 export interface ProductPayload {
   sku: string;
@@ -10,19 +10,35 @@ export interface ProductPayload {
   costPrice: number;
   stockQuantity: number;
   minimumStockLevel: number;
-  unitOfMeasure: string;
+  unitOfMeasure: UnitOfMeasure;
   categoryId: number;
   isActive?: boolean;
 }
 
-export const getAll = () =>
-  client.get<ApiResponse<ProductResponse[]>>('/products');
+export interface ProductPageParams {
+  page?: number;
+  size?: number;
+  sort?: string;
+  search?: string;
+  categoryId?: number;
+  activeOnly?: boolean;
+}
+
+export const getAll = (params: ProductPageParams = {}) => {
+  const { page = 0, size = 25, sort = 'name,asc', search, categoryId, activeOnly } = params;
+  return client.get<ApiResponse<PagedResponse<ProductResponse>>>('/products', {
+    params: { page, size, sort, search, categoryId, activeOnly },
+  });
+};
 
 export const getByBarcode = (barcode: string) =>
   client.get<ApiResponse<ProductResponse>>(`/products/barcode/${encodeURIComponent(barcode)}`);
 
 export const getById = (id: number) =>
   client.get<ApiResponse<ProductResponse>>(`/products/${id}`);
+
+export const getLowStock = () =>
+  client.get<ApiResponse<ProductResponse[]>>('/products/low-stock');
 
 export const create = (data: ProductPayload) =>
   client.post<ApiResponse<ProductResponse>>('/products', data);

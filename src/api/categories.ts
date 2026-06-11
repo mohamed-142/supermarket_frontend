@@ -1,8 +1,18 @@
 import client from './client';
-import type { ApiResponse, CategoryResponse } from '../types';
+import type { ApiResponse, CategoryResponse, PagedResponse } from '../types';
 
-export const getAll = () =>
-  client.get<ApiResponse<CategoryResponse[]>>('/categories');
+export interface CategoryPageParams {
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+export const getAll = (params: CategoryPageParams = {}) => {
+  const { page = 0, size = 25, sort = 'name,asc' } = params;
+  return client.get<ApiResponse<PagedResponse<CategoryResponse>>>('/categories', {
+    params: { page, size, sort },
+  });
+};
 
 export const getById = (id: number) =>
   client.get<ApiResponse<CategoryResponse>>(`/categories/${id}`);

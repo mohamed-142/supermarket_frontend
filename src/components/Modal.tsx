@@ -4,7 +4,7 @@ interface Props {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
 const sizeClass = {
@@ -12,6 +12,7 @@ const sizeClass = {
   md: 'max-w-md',
   lg: 'max-w-lg',
   xl: 'max-w-2xl',
+  '2xl': 'max-w-5xl',
 };
 
 export default function Modal({ title, onClose, children, size = 'md' }: Props) {

@@ -5,8 +5,10 @@ import { useFormatDate } from '../hooks/useFormatDate';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
+import Pagination from '../components/Pagination';
 import * as api from '../api/employees';
 import type { EmployeeResponse } from '../types';
+import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 interface CreateForm { username: string; password: string; fullName: string; role: 'ADMIN' | 'CASHIER' }
 interface EditForm { fullName: string; role: 'ADMIN' | 'CASHIER' }
@@ -21,6 +23,9 @@ export default function Employees() {
   const { localizeDigits } = useFormatCurrency();
   const { formatDate } = useFormatDate();
   const [employees, setEmployees] = useState<EmployeeResponse[]>([]);
+  const [meta, setMeta] = useState(EMPTY_PAGE_META);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState<'create' | 'edit' | 'password' | null>(null);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
@@ -31,17 +36,21 @@ export default function Employees() {
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<EmployeeResponse | null>(null);
 
-  const load = async () => {
+  const load = async (p = page, s = size) => {
     setLoading(true);
     try {
-      const res = await api.getAll();
-      setEmployees(res.data.data);
+      const res = await api.getAll({ page: p, size: s });
+      setEmployees(res.data.data.items);
+      setMeta(res.data.data.meta);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { void load(0, DEFAULT_PAGE_SIZE); }, []);
+
+  const handlePageChange = (p: number) => { setPage(p); load(p, size); };
+  const handleSizeChange = (s: number) => { setSize(s); setPage(0); load(0, s); };
 
   const openCreate = () => { setCreateForm(emptyCreate); setError(''); setModal('create'); };
   const openEdit = (emp: EmployeeResponse) => {
@@ -65,7 +74,7 @@ export default function Employees() {
     try {
       await api.create(createForm);
       closeModal();
-      load();
+      load(page, size);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? tCommon('error'));
@@ -82,7 +91,7 @@ export default function Employees() {
     try {
       await api.update(selected.id, editForm);
       closeModal();
-      load();
+      load(page, size);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setError(msg ?? tCommon('error'));
@@ -116,7 +125,7 @@ export default function Employees() {
     try {
       await api.remove(deleteTarget.id);
       setDeleteTarget(null);
-      load();
+      load(page, size);
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
@@ -135,7 +144,7 @@ export default function Employees() {
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{t('title')}</h1>
-          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: employees.length })}</p>
+          <p className="text-gray-500 text-base mt-0.5">{t('subtitle', { count: meta.totalElements })}</p>
         </div>
         <button onClick={openCreate} className="bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium px-4 py-2 rounded-lg transition-colors">
           {t('newEmployee')}
@@ -182,6 +191,13 @@ export default function Employees() {
             </tbody>
           </table>
           {employees.length === 0 && <p className="text-center py-10 text-gray-400">{tCommon('noData')}</p>}
+          {meta.totalPages > 0 && (
+            <Pagination
+              meta={meta}
+              onPageChange={handlePageChange}
+              onSizeChange={handleSizeChange}
+            />
+          )}
         </div>
       )}
 

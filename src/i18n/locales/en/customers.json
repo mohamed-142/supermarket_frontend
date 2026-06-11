@@ -46,5 +46,22 @@
   "isDefault": "Default",
   "showing": "Showing {{from}}–{{to}} of {{total}}",
   "prevPage": "Previous",
-  "nextPage": "Next"
+  "nextPage": "Next",
+  "btnLedger": "Ledger",
+  "ledgerTitle": "Account Ledger — {{name}}",
+  "noLedgerEntries": "No transactions yet.",
+  "newLedgerEntry": "+ Record Transaction",
+  "addLedgerTitle": "Record Transaction",
+  "colType": "Type",
+  "colAmount": "Amount",
+  "colBalanceAfter": "Balance After",
+  "colCreatedBy": "By",
+  "fieldTransactionType": "Transaction Type",
+  "fieldAmount": "Amount",
+  "amountHint": "Positive = credit (balance increases). Negative = debit (balance decreases).",
+  "typeSALE": "Sale",
+  "typePAYMENT": "Payment",
+  "typeREFUND": "Refund",
+  "typeREVERSAL": "Reversal",
+  "typeADJUSTMENT": "Adjustment"
 }
