@@ -13,6 +13,7 @@ import enPos from './locales/en/pos.json';
 import enSessions from './locales/en/sessions.json';
 import enReports from './locales/en/reports.json';
 import enCustomers from './locales/en/customers.json';
+import enStock from './locales/en/stock.json';
 
 import arCommon from './locales/ar/common.json';
 import arAuth from './locales/ar/auth.json';
@@ -25,6 +26,7 @@ import arPos from './locales/ar/pos.json';
 import arSessions from './locales/ar/sessions.json';
 import arReports from './locales/ar/reports.json';
 import arCustomers from './locales/ar/customers.json';
+import arStock from './locales/ar/stock.json';
 
 export const supportedLngs = ['en', 'ar'] as const;
 export type SupportedLanguage = (typeof supportedLngs)[number];
@@ -67,6 +69,7 @@ void i18n
         sessions: enSessions,
         reports: enReports,
         customers: enCustomers,
+        stock: enStock,
       },
       ar: {
         common: arCommon,
@@ -80,6 +83,7 @@ void i18n
         sessions: arSessions,
         reports: arReports,
         customers: arCustomers,
+        stock: arStock,
       },
     },
   });

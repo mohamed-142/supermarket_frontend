@@ -252,3 +252,32 @@ export interface CustomerLedgerResponse {
   createdAt: string;
   updatedAt: string;
 }
+
+export type StockMovementType =
+  | 'OPENING_BALANCE' | 'RECEIVE' | 'SALE' | 'RETURN'
+  | 'ADJUSTMENT_IN' | 'ADJUSTMENT_OUT' | 'DAMAGE' | 'EXPIRED';
+
+/** The movement types staff enter by hand; the rest are recorded by the system. */
+export type StockAdjustmentType = Extract<StockMovementType, 'ADJUSTMENT_IN' | 'ADJUSTMENT_OUT' | 'DAMAGE' | 'EXPIRED'>;
+
+export interface StockMovementResponse {
+  id: number;
+  productId: number;
+  productSku: string;
+  productNameAr: string | null;
+  productNameEn: string | null;
+  unitOfMeasure: UnitOfMeasure;
+  type: StockMovementType;
+  /** Always positive; the type gives the direction. */
+  quantity: number;
+  stockAfter: number;
+  unitCost: number | null;
+  supplierName: string | null;
+  supplierInvoiceNumber: string | null;
+  referenceType: 'SALE' | null;
+  referenceId: number | null;
+  reason: string | null;
+  /** Null for movements the system recorded on its own (opening balances). */
+  employeeUsername: string | null;
+  createdAt: string;
+}

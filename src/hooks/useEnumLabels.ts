@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { UnitOfMeasure } from '../types';
+import type { StockMovementType, UnitOfMeasure } from '../types';
 
 /**
  * Display names, in the current language, for values the backend sends as codes.
@@ -10,5 +10,6 @@ export function useEnumLabels() {
   return {
     unitName: (unit: UnitOfMeasure) => t(`units.${unit}` as const),
     roleName: (role: 'ADMIN' | 'CASHIER') => t(`roles.${role}` as const),
+    movementTypeName: (type: StockMovementType) => t(`stockMovementTypes.${type}` as const),
   };
 }

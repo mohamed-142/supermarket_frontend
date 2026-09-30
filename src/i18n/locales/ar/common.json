@@ -55,5 +55,15 @@
   "roles": {
     "ADMIN": "مدير",
     "CASHIER": "كاشير"
+  },
+  "stockMovementTypes": {
+    "OPENING_BALANCE": "رصيد افتتاحي",
+    "RECEIVE": "استلام",
+    "SALE": "بيع",
+    "RETURN": "مرتجع",
+    "ADJUSTMENT_IN": "تسوية بالزيادة",
+    "ADJUSTMENT_OUT": "تسوية بالنقص",
+    "DAMAGE": "تالف",
+    "EXPIRED": "منتهي الصلاحية"
   }
 }

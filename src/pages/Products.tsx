@@ -4,6 +4,7 @@ import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
 import Pagination from '../components/Pagination';
+import StockDialog from '../features/stock/StockDialog';
 import * as api from '../api/products';
 import * as catApi from '../api/categories';
 import type { ProductResponse, CategoryResponse } from '../types';
@@ -49,6 +50,7 @@ export default function Products() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<ProductResponse | null>(null);
+  const [stockTarget, setStockTarget] = useState<ProductResponse | null>(null);
 
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -226,8 +228,10 @@ export default function Products() {
                   <td className="px-4 py-3 text-end whitespace-nowrap">
                     <RowActions
                       onEdit={() => openEdit(p)}
+                      onStock={() => setStockTarget(p)}
                       onDelete={() => setDeleteTarget(p)}
                       editLabel={tCommon('edit')}
+                      stockLabel={t('stockAction')}
                       deleteLabel={tCommon('delete')}
                     />
                   </td>
@@ -281,8 +285,19 @@ export default function Products() {
               <input type="number" step="0.01" min="0" value={form.costPrice} onChange={(e) => setField('costPrice', parseFloat(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
-              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldStockQuantity')} *</label>
-              <input type="number" min="0" step={quantityStep} value={form.stockQuantity} onChange={(e) => setField('stockQuantity', parseFloat(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              {/* G2: stock only changes through recorded movements, so it is set here once, when the product is created */}
+              {modal === 'create' ? (
+                <>
+                  <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldOpeningStock')} *</label>
+                  <input type="number" min="0" step={quantityStep} value={form.stockQuantity} onChange={(e) => setField('stockQuantity', parseFloat(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+                </>
+              ) : (
+                <>
+                  <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldStockQuantity')}</label>
+                  <input type="text" disabled value={formatQuantity(form.stockQuantity, form.unitOfMeasure)} className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-500" />
+                  <p className="text-sm text-gray-500 mt-1">{t('stockReadOnlyHint')}</p>
+                </>
+              )}
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldMinStockLevel')} *</label>
@@ -315,6 +330,14 @@ export default function Products() {
             </div>
           </form>
         </Modal>
+      )}
+
+      {stockTarget && (
+        <StockDialog
+          product={stockTarget}
+          onClose={() => setStockTarget(null)}
+          onChanged={() => load(page, size, search, categoryFilter)}
+        />
       )}
 
       {deleteTarget && (

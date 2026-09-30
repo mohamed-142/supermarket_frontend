@@ -55,5 +55,15 @@
   "roles": {
     "ADMIN": "Admin",
     "CASHIER": "Cashier"
+  },
+  "stockMovementTypes": {
+    "OPENING_BALANCE": "Opening balance",
+    "RECEIVE": "Received",
+    "SALE": "Sale",
+    "RETURN": "Return",
+    "ADJUSTMENT_IN": "Adjustment in",
+    "ADJUSTMENT_OUT": "Adjustment out",
+    "DAMAGE": "Damaged",
+    "EXPIRED": "Expired"
   }
 }

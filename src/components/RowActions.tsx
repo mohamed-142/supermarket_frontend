@@ -69,8 +69,18 @@ function PasswordButton({ onClick, label }: { onClick: () => void; label: string
   );
 }
 
+const StockIcon = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
+    <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+    <path d="m3 8 9 5 9-5" />
+    <path d="M12 13v8" />
+  </svg>
+);
+
 type RowActionsProps = {
   onEdit?: () => void;
+  onStock?: () => void;
+  stockLabel?: string;
   onDelete?: () => void;
   onPassword?: () => void;
   editLabel: string;
@@ -78,9 +88,12 @@ type RowActionsProps = {
   passwordLabel?: string;
 };
 
-export default function RowActions({ onEdit, onDelete, onPassword, editLabel, deleteLabel, passwordLabel }: RowActionsProps) {
+export default function RowActions({
+  onEdit, onStock, onDelete, onPassword, editLabel, stockLabel, deleteLabel, passwordLabel,
+}: RowActionsProps) {
   return (
     <div className="flex items-center justify-end gap-2">
+      {onStock && stockLabel && <ActionIconButton onClick={onStock} label={stockLabel} variant="neutral" icon={StockIcon} />}
       {onEdit && <ActionIconButton onClick={onEdit} label={editLabel} variant="edit" icon={EditIcon} />}
       {onPassword && passwordLabel && <PasswordButton onClick={onPassword} label={passwordLabel} />}
       {onDelete && <ActionIconButton onClick={onDelete} label={deleteLabel} variant="delete" icon={DeleteIcon} />}

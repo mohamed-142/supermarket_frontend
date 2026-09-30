@@ -34,5 +34,8 @@
   "selectCategory": "Select category…",
   "deleteConfirm": "Delete product \"{{name}}\"?",
   "deleteError": "Could not delete product",
-  "skuScaleHint": "Sold by weight/volume: the SKU must be exactly 5 digits — it is the item code printed on scale labels."
+  "skuScaleHint": "Sold by weight/volume: the SKU must be exactly 5 digits — it is the item code printed on scale labels.",
+  "stockAction": "Stock",
+  "fieldOpeningStock": "Opening stock",
+  "stockReadOnlyHint": "Change stock with the Stock button: receive goods or adjust."
 }
