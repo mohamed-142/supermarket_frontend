@@ -290,8 +290,9 @@ export default function Products() {
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldCategory')} *</label>
-              <select value={form.categoryId} onChange={(e) => setField('categoryId', parseInt(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                <option value={0} disabled>{t('selectCategory')}</option>
+              <select value={form.categoryId || ''} onChange={(e) => setField('categoryId', parseInt(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                {/* Empty value, so the browser's required check blocks saving until a category is picked */}
+                <option value="" disabled>{t('selectCategory')}</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
