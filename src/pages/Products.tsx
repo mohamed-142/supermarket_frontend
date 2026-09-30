@@ -13,10 +13,11 @@ import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { isFractionalUnit } from '../utils/quantity';
 import { useFormatQuantity } from '../hooks/useFormatQuantity';
 import { useEnumLabels } from '../hooks/useEnumLabels';
+import { useLocalizedName } from '../hooks/useLocalizedName';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 const emptyForm: ProductPayload = {
-  sku: '', barcode: '', name: '', description: '',
+  sku: '', barcode: '', nameAr: '', nameEn: '', description: '',
   sellingPrice: 0, costPrice: 0, stockQuantity: 0,
   minimumStockLevel: 1, unitOfMeasure: 'PIECE', categoryId: 0, isActive: true,
 };
@@ -27,6 +28,7 @@ export default function Products() {
   const { formatQuantity } = useFormatQuantity();
   const { unitName } = useEnumLabels();
   const { formatCurrency } = useFormatCurrency();
+  const localizedName = useLocalizedName();
 
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
@@ -97,7 +99,7 @@ export default function Products() {
   const openEdit = (p: ProductResponse) => {
     setSelected(p);
     setForm({
-      sku: p.sku, barcode: p.barcode ?? '', name: p.name,
+      sku: p.sku, barcode: p.barcode ?? '', nameAr: p.nameAr ?? '', nameEn: p.nameEn ?? '',
       description: p.description ?? '', sellingPrice: p.sellingPrice,
       costPrice: p.costPrice, stockQuantity: p.stockQuantity,
       minimumStockLevel: p.minimumStockLevel, unitOfMeasure: p.unitOfMeasure,
@@ -180,7 +182,7 @@ export default function Products() {
           className="px-3 py-2 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-indigo-500 outline-none bg-white"
         >
           <option value="">{t('allCategories')}</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {categories.map((c) => <option key={c.id} value={c.id}>{localizedName(c.nameAr, c.nameEn)}</option>)}
         </select>
       </div>
 
@@ -209,9 +211,9 @@ export default function Products() {
               {products.map((p) => (
                 <tr key={p.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3 font-mono text-sm text-gray-500">{p.barcode || '—'}</td>
-                  <td className="px-4 py-3 font-medium text-gray-900">{p.name}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900">{localizedName(p.nameAr, p.nameEn)}</td>
                   <td className="px-4 py-3 font-mono text-sm text-gray-500">{p.sku}</td>
-                  <td className="px-4 py-3 text-gray-500">{p.categoryName}</td>
+                  <td className="px-4 py-3 text-gray-500">{localizedName(p.categoryNameAr, p.categoryNameEn)}</td>
                   <td className="px-4 py-3 text-end font-medium">{formatCurrency(p.sellingPrice)}</td>
                   <td className="px-4 py-3 text-end text-gray-500">{formatCurrency(p.costPrice)}</td>
                   <td className="px-4 py-3 text-gray-500">{unitName(p.unitOfMeasure)}</td>
@@ -258,9 +260,13 @@ export default function Products() {
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldBarcode')}</label>
               <input type="text" value={form.barcode} onChange={(e) => setField('barcode', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
-            <div className="col-span-2">
-              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldName')} *</label>
-              <input type="text" value={form.name} onChange={(e) => setField('name', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <div>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldNameAr')} *</label>
+              <input type="text" dir="rtl" value={form.nameAr} onChange={(e) => setField('nameAr', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+            </div>
+            <div>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldNameEn')}</label>
+              <input type="text" dir="ltr" value={form.nameEn ?? ''} onChange={(e) => setField('nameEn', e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div className="col-span-2">
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldDescription')}</label>
@@ -293,7 +299,7 @@ export default function Products() {
               <select value={form.categoryId || ''} onChange={(e) => setField('categoryId', parseInt(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
                 {/* Empty value, so the browser's required check blocks saving until a category is picked */}
                 <option value="" disabled>{t('selectCategory')}</option>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {categories.map((c) => <option key={c.id} value={c.id}>{localizedName(c.nameAr, c.nameEn)}</option>)}
               </select>
             </div>
             <div className="col-span-2 flex items-center gap-2">
@@ -314,7 +320,7 @@ export default function Products() {
       {deleteTarget && (
         <ConfirmDialog
           title={tCommon('confirmDeleteTitle')}
-          message={t('deleteConfirm', { name: deleteTarget.name })}
+          message={t('deleteConfirm', { name: localizedName(deleteTarget.nameAr, deleteTarget.nameEn) })}
           confirmLabel={tCommon('delete')}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}

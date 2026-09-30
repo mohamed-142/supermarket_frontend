@@ -4,6 +4,7 @@ import * as productsApi from '../../../api/products';
 import type { ProductResponse } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
+import { useLocalizedName } from '../../../hooks/useLocalizedName';
 import Modal from '../../../components/Modal';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
  */
 export default function PriceCheckDialog({ onClose }: Props) {
   const { t } = useTranslation('pos');
+  const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
   const { formatCurrency } = useFormatCurrency();
   const [value, setValue] = useState('');
@@ -70,7 +72,7 @@ export default function PriceCheckDialog({ onClose }: Props) {
 
         {result && (
           <div className="text-center bg-indigo-50 rounded-lg p-5">
-            <p className="text-lg font-semibold text-gray-900">{result.name}</p>
+            <p className="text-lg font-semibold text-gray-900">{localizedName(result.nameAr, result.nameEn)}</p>
             <p className="mt-2 text-2xl font-bold text-indigo-600">{formatCurrency(result.sellingPrice)}</p>
             <p className="mt-2 text-sm text-gray-500">{t('inStock', { count: Number(result.stockQuantity), formatted: formatQuantity(result.stockQuantity, result.unitOfMeasure) })}</p>
           </div>

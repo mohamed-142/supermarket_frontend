@@ -32,7 +32,9 @@ export interface AuthResponse {
 
 export interface CategoryResponse {
   id: number;
-  name: string;
+  /** Null only on categories created before Arabic names existed. */
+  nameAr: string | null;
+  nameEn: string | null;
   description: string;
   createdAt: string;
   updatedAt: string;
@@ -42,7 +44,9 @@ export interface ProductResponse {
   id: number;
   sku: string;
   barcode: string | null;
-  name: string;
+  /** Null only on products created before Arabic names existed. */
+  nameAr: string | null;
+  nameEn: string | null;
   description: string | null;
   sellingPrice: number;
   costPrice: number;
@@ -50,7 +54,8 @@ export interface ProductResponse {
   minimumStockLevel: number;
   unitOfMeasure: UnitOfMeasure;
   categoryId: number;
-  categoryName: string;
+  categoryNameAr: string | null;
+  categoryNameEn: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -99,7 +104,8 @@ export interface CashierSessionResponse {
 export interface SaleItemResponse {
   id: number;
   productId: number;
-  productName: string;
+  productNameAr: string | null;
+  productNameEn: string | null;
   productSku: string;
   quantity: number;
   unitOfMeasure: UnitOfMeasure;
@@ -149,7 +155,8 @@ export interface CashierSalesReportResponse {
 export interface ProductSalesReportResponse {
   productId: number;
   sku: string;
-  name: string;
+  nameAr: string | null;
+  nameEn: string | null;
   totalQuantitySold: number;
   totalRevenue: number;
 }
@@ -157,7 +164,8 @@ export interface ProductSalesReportResponse {
 export interface LowStockItemResponse {
   productId: number;
   sku: string;
-  name: string;
+  nameAr: string | null;
+  nameEn: string | null;
   currentStock: number;
   minimumStockLevel: number;
   deficit: number;

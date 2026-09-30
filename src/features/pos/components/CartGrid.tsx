@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { CartItem } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
+import { useLocalizedName } from '../../../hooks/useLocalizedName';
 import { lineTotal as computeLineTotal } from '../../../utils/quantity';
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
  */
 export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
   const { t } = useTranslation('pos');
+  const localizedName = useLocalizedName();
   const { formatCurrency, localizeDigits } = useFormatCurrency();
   const { formatQuantity } = useFormatQuantity();
 
@@ -87,7 +89,7 @@ export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
                   {/* Product name + SKU */}
                   <td className="pe-3 py-2.5">
                     <p className={`text-sm font-semibold leading-tight ${selected ? 'text-white' : 'text-gray-900'}`}>
-                      {item.product.name}
+                      {localizedName(item.product.nameAr, item.product.nameEn)}
                     </p>
                     <p className={`text-xs font-mono mt-0.5 ${selected ? 'text-indigo-200' : 'text-gray-400'}`}>
                       {item.product.sku}

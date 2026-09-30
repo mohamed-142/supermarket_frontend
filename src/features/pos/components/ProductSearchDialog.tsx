@@ -6,6 +6,7 @@ import type { ProductResponse } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
+import { useLocalizedName } from '../../../hooks/useLocalizedName';
 import { POS_SHORTCUTS } from '../posShortcuts';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 export default function ProductSearchDialog({ onSelect, onClose }: Props) {
   const { t } = useTranslation('pos');
+  const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
   const { formatCurrency } = useFormatCurrency();
   const [query, setQuery] = useState('');
@@ -81,7 +83,7 @@ export default function ProductSearchDialog({ onSelect, onClose }: Props) {
                 className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-start transition-colors ${index === highlighted ? 'bg-indigo-50' : 'hover:bg-gray-50'}`}
               >
                 <div className="min-w-0">
-                  <p className="text-base font-medium text-gray-900 truncate">{product.name}</p>
+                  <p className="text-base font-medium text-gray-900 truncate">{localizedName(product.nameAr, product.nameEn)}</p>
                   <p className="text-sm text-gray-400 font-mono">
                     {product.sku}{product.barcode ? ` · ${product.barcode}` : ''}
                   </p>

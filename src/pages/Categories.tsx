@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
+import { useLocalizedName } from '../hooks/useLocalizedName';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import RowActions from '../components/RowActions';
@@ -11,17 +12,19 @@ import type { CategoryResponse } from '../types';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 interface FormState {
-  name: string;
+  nameAr: string;
+  nameEn: string;
   description: string;
 }
 
-const empty: FormState = { name: '', description: '' };
+const empty: FormState = { nameAr: '', nameEn: '', description: '' };
 
 export default function Categories() {
   const { t } = useTranslation('categories');
   const { t: tCommon } = useTranslation('common');
   const { localizeDigits } = useFormatCurrency();
   const { formatDate } = useFormatDate();
+  const localizedName = useLocalizedName();
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [meta, setMeta] = useState(EMPTY_PAGE_META);
   const [page, setPage] = useState(0);
@@ -53,7 +56,7 @@ export default function Categories() {
   const openCreate = () => { setForm(empty); setError(''); setModal('create'); };
   const openEdit = (cat: CategoryResponse) => {
     setSelected(cat);
-    setForm({ name: cat.name, description: cat.description ?? '' });
+    setForm({ nameAr: cat.nameAr ?? '', nameEn: cat.nameEn ?? '', description: cat.description ?? '' });
     setError('');
     setModal('edit');
   };
@@ -129,7 +132,7 @@ export default function Categories() {
               {categories.map((cat) => (
                 <tr key={cat.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 text-gray-400">#{localizeDigits(String(cat.id))}</td>
-                  <td className="px-6 py-4 font-medium text-gray-900">{cat.name}</td>
+                  <td className="px-6 py-4 font-medium text-gray-900">{localizedName(cat.nameAr, cat.nameEn)}</td>
                   <td className="px-6 py-4 text-gray-500">{cat.description || '—'}</td>
                   <td className="px-6 py-4 text-gray-400">{formatDate(cat.createdAt)}</td>
                   <td className="px-6 py-4 text-end">
@@ -155,13 +158,24 @@ export default function Categories() {
         >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldName')} *</label>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldNameAr')} *</label>
               <input
                 type="text"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                dir="rtl"
+                value={form.nameAr}
+                onChange={(e) => setForm({ ...form, nameAr: e.target.value })}
                 required
                 autoFocus
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldNameEn')}</label>
+              <input
+                type="text"
+                dir="ltr"
+                value={form.nameEn}
+                onChange={(e) => setForm({ ...form, nameEn: e.target.value })}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
               />
             </div>
@@ -194,7 +208,7 @@ export default function Categories() {
       {deleteTarget && (
         <ConfirmDialog
           title={tCommon('confirmDeleteTitle')}
-          message={t('deleteConfirm', { name: deleteTarget.name })}
+          message={t('deleteConfirm', { name: localizedName(deleteTarget.nameAr, deleteTarget.nameEn) })}
           confirmLabel={tCommon('delete')}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}

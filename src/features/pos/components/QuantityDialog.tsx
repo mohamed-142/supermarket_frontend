@@ -4,6 +4,7 @@ import Modal from '../../../components/Modal';
 import type { ProductResponse } from '../../../types';
 import { isFractionalUnit, isValidQuantity } from '../../../utils/quantity';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
+import { useLocalizedName } from '../../../hooks/useLocalizedName';
 
 interface Props {
   product: ProductResponse;
@@ -20,6 +21,7 @@ interface Props {
  */
 export default function QuantityDialog({ product, initialQuantity, title, onConfirm, onClose }: Props) {
   const { t } = useTranslation('pos');
+  const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
   const [value, setValue] = useState(initialQuantity !== undefined ? String(initialQuantity) : '');
   const [invalid, setInvalid] = useState(false);
@@ -43,7 +45,7 @@ export default function QuantityDialog({ product, initialQuantity, title, onConf
   };
 
   return (
-    <Modal title={title ?? t('editQuantityTitle', { name: product.name })} onClose={onClose} size="sm">
+    <Modal title={title ?? t('editQuantityTitle', { name: localizedName(product.nameAr, product.nameEn) })} onClose={onClose} size="sm">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-base font-medium text-gray-700 mb-1">{t('colQty')}</label>

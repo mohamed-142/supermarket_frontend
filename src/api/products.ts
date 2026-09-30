@@ -1,10 +1,13 @@
 import client from './client';
+import i18n from '../i18n';
+import { nameSort } from '../utils/localizedName';
 import type { ApiResponse, PagedResponse, ProductResponse, ProductScanResponse, UnitOfMeasure } from '../types';
 
 export interface ProductPayload {
   sku: string;
   barcode?: string;
-  name: string;
+  nameAr: string;
+  nameEn?: string;
   description?: string;
   sellingPrice: number;
   costPrice: number;
@@ -25,7 +28,7 @@ export interface ProductPageParams {
 }
 
 export const getAll = (params: ProductPageParams = {}) => {
-  const { page = 0, size = 25, sort = 'name,asc', search, categoryId, activeOnly } = params;
+  const { page = 0, size = 25, sort = nameSort(i18n.language), search, categoryId, activeOnly } = params;
   return client.get<ApiResponse<PagedResponse<ProductResponse>>>('/products', {
     params: { page, size, sort, search, categoryId, activeOnly },
   });

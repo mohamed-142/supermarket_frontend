@@ -3,6 +3,7 @@ import type { SaleResponse } from '../types';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
 import { useFormatQuantity } from '../hooks/useFormatQuantity';
+import { useLocalizedName } from '../hooks/useLocalizedName';
 
 interface Props {
   sale: SaleResponse;
@@ -12,6 +13,7 @@ interface Props {
 export default function Receipt({ sale, onClose }: Props) {
   const { t } = useTranslation('pos');
   const { t: tCommon } = useTranslation('common');
+  const localizedName = useLocalizedName();
   const { formatCurrency } = useFormatCurrency();
   const { formatDate, formatTime } = useFormatDate();
   const { formatQuantity } = useFormatQuantity();
@@ -70,7 +72,7 @@ export default function Receipt({ sale, onClose }: Props) {
               {sale.items.map((item) => (
                 <div key={item.id} className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="text-base font-medium text-gray-900 truncate">{item.productName}</p>
+                    <p className="text-base font-medium text-gray-900 truncate">{localizedName(item.productNameAr, item.productNameEn)}</p>
                     <p className="text-sm text-gray-400 font-mono">{item.productSku}</p>
                   </div>
                   <div className="text-end text-base shrink-0">

@@ -7,6 +7,7 @@ import { useSessionStore } from '../store/session';
 import Receipt from '../components/Receipt';
 import { useCart } from '../features/pos/hooks/useCart';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useLocalizedName } from '../hooks/useLocalizedName';
 import { POS_SHORTCUTS } from '../features/pos/posShortcuts';
 import BarcodeInput from '../features/pos/components/BarcodeInput';
 import CartGrid from '../features/pos/components/CartGrid';
@@ -27,6 +28,7 @@ const PAYMENT_CYCLE: PaymentMethod[] = ['CASH', 'CARD', 'INSTAPAY', 'WALLET'];
 
 export default function POS() {
   const { t } = useTranslation('pos');
+  const localizedName = useLocalizedName();
   const session = useSessionStore((s) => s.session);
   const sessionLoading = useSessionStore((s) => s.loading);
   const fetchActive = useSessionStore((s) => s.fetchActive);
@@ -77,12 +79,12 @@ export default function POS() {
     if (result === 'inactive') {
       setError(t('productInactive'));
     } else if (result === 'insufficient-stock') {
-      setError(t('insufficientStock', { name: product.name }));
+      setError(t('insufficientStock', { name: localizedName(product.nameAr, product.nameEn) }));
     } else {
       setError('');
     }
     return result;
-  }, [cart, t]);
+  }, [cart, t, localizedName]);
 
   /**
    * Weighed products without a scale label need their weight typed in; everything else adds 1.
@@ -275,7 +277,7 @@ export default function POS() {
       {dialog === 'weight' && weighing && (
         <QuantityDialog
           product={weighing}
-          title={t('enterWeightTitle', { name: weighing.name })}
+          title={t('enterWeightTitle', { name: localizedName(weighing.nameAr, weighing.nameEn) })}
           onConfirm={(qty) => { addProduct(weighing, qty, true); setWeighing(null); closeDialog(); }}
           onClose={() => { setWeighing(null); closeDialog(); }}
         />

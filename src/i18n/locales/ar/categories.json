@@ -9,7 +9,8 @@
   "colCreated": "تاريخ الإنشاء",
   "modalCreateTitle": "فئة جديدة",
   "modalEditTitle": "تعديل الفئة",
-  "fieldName": "الاسم",
+  "fieldNameAr": "الاسم بالعربية",
+  "fieldNameEn": "الاسم بالإنجليزية",
   "fieldDescription": "الوصف",
   "deleteConfirm": "هل تريد حذف الفئة \"{{name}}\"؟",
   "deleteError": "تعذر حذف الفئة"

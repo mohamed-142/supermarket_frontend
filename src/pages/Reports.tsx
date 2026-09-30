@@ -9,6 +9,7 @@ import type {
 } from '../types';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
+import { useLocalizedName } from '../hooks/useLocalizedName';
 
 type Tab = 'sales' | 'products' | 'low-stock' | 'sessions';
 
@@ -17,6 +18,7 @@ const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
 
 export default function Reports() {
   const { t } = useTranslation('reports');
+  const localizedName = useLocalizedName();
   const { formatCurrency, localizeDigits } = useFormatCurrency();
   const { formatDateTime } = useFormatDate();
   const [tab, setTab] = useState<Tab>('sales');
@@ -161,7 +163,7 @@ export default function Reports() {
             <tbody className="divide-y divide-gray-50">
               {productReport.map((p) => (
                 <tr key={p.productId} className="hover:bg-gray-50">
-                  <td className="px-6 py-3 font-medium text-gray-900">{p.name}</td>
+                  <td className="px-6 py-3 font-medium text-gray-900">{localizedName(p.nameAr, p.nameEn)}</td>
                   <td className="px-6 py-3 text-gray-400 font-mono text-sm">{p.sku}</td>
                   <td className="px-6 py-3 text-end">{localizeDigits(String(p.totalQuantitySold))}</td>
                   <td className="px-6 py-3 text-end font-semibold text-indigo-600">{formatCurrency(p.totalRevenue)}</td>
@@ -196,7 +198,7 @@ export default function Reports() {
                 <tbody className="divide-y divide-gray-50">
                   {lowStock.items.map((item) => (
                     <tr key={item.productId} className="hover:bg-gray-50">
-                      <td className="px-6 py-3 font-medium text-gray-900">{item.name}</td>
+                      <td className="px-6 py-3 font-medium text-gray-900">{localizedName(item.nameAr, item.nameEn)}</td>
                       <td className="px-6 py-3 text-gray-400 font-mono text-sm">{item.sku}</td>
                       <td className="px-6 py-3 text-end text-red-600 font-semibold">{localizeDigits(String(item.currentStock))}</td>
                       <td className="px-6 py-3 text-end text-gray-500">{localizeDigits(String(item.minimumStockLevel))}</td>
