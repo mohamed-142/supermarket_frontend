@@ -10,6 +10,8 @@ import type { ProductResponse, CategoryResponse } from '../types';
 import { UNIT_OF_MEASURE_OPTIONS } from '../types';
 import type { ProductPayload } from '../api/products';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
+import { isFractionalUnit } from '../utils/quantity';
+import { useFormatQuantity } from '../hooks/useFormatQuantity';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 const emptyForm: ProductPayload = {
@@ -21,7 +23,8 @@ const emptyForm: ProductPayload = {
 export default function Products() {
   const { t } = useTranslation('products');
   const { t: tCommon } = useTranslation('common');
-  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatQuantity } = useFormatQuantity();
+  const { formatCurrency } = useFormatCurrency();
 
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
@@ -36,6 +39,9 @@ export default function Products() {
   const [modal, setModal] = useState<'create' | 'edit' | null>(null);
   const [selected, setSelected] = useState<ProductResponse | null>(null);
   const [form, setForm] = useState<ProductPayload>(emptyForm);
+  // Weighed products: stock in 3 decimals, and the SKU doubles as the 5-digit scale-label item code
+  const weighed = isFractionalUnit(form.unitOfMeasure);
+  const quantityStep = weighed ? '0.001' : '1';
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<ProductResponse | null>(null);
@@ -138,7 +144,7 @@ export default function Products() {
       return <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-sm font-medium">{t('stockOut')}</span>;
     if (p.stockQuantity <= p.minimumStockLevel)
       return <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">{t('stockLow')}</span>;
-    return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">{localizeDigits(String(p.stockQuantity))}</span>;
+    return <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">{formatQuantity(p.stockQuantity, p.unitOfMeasure)}</span>;
   };
 
   return (
@@ -244,6 +250,7 @@ export default function Products() {
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldSku')} *</label>
               <input type="text" value={form.sku} onChange={(e) => setField('sku', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              {weighed && <p className="mt-1 text-sm text-gray-500">{t('skuScaleHint')}</p>}
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldBarcode')}</label>
@@ -267,11 +274,11 @@ export default function Products() {
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldStockQuantity')} *</label>
-              <input type="number" min="0" value={form.stockQuantity} onChange={(e) => setField('stockQuantity', parseInt(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input type="number" min="0" step={quantityStep} value={form.stockQuantity} onChange={(e) => setField('stockQuantity', parseFloat(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldMinStockLevel')} *</label>
-              <input type="number" min="0" value={form.minimumStockLevel} onChange={(e) => setField('minimumStockLevel', parseInt(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
+              <input type="number" min="0" step={quantityStep} value={form.minimumStockLevel} onChange={(e) => setField('minimumStockLevel', parseFloat(e.target.value))} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldUnitOfMeasure')} *</label>

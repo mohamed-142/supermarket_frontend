@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { SaleResponse } from '../types';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
+import { useFormatQuantity } from '../hooks/useFormatQuantity';
 
 interface Props {
   sale: SaleResponse;
@@ -11,8 +12,9 @@ interface Props {
 export default function Receipt({ sale, onClose }: Props) {
   const { t } = useTranslation('pos');
   const { t: tCommon } = useTranslation('common');
-  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatCurrency } = useFormatCurrency();
   const { formatDate, formatTime } = useFormatDate();
+  const { formatQuantity } = useFormatQuantity();
   const handlePrint = () => window.print();
 
   return (
@@ -72,7 +74,7 @@ export default function Receipt({ sale, onClose }: Props) {
                     <p className="text-sm text-gray-400 font-mono">{item.productSku}</p>
                   </div>
                   <div className="text-end text-base shrink-0">
-                    <p className="text-gray-500">{localizeDigits(String(item.quantity))} × {formatCurrency(item.unitPrice)}</p>
+                    <p className="text-gray-500">{formatQuantity(item.quantity, item.unitOfMeasure)} × {formatCurrency(item.unitPrice)}</p>
                     <p className="font-semibold text-gray-900">{formatCurrency(item.totalPrice)}</p>
                   </div>
                 </div>

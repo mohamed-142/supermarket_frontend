@@ -1,5 +1,5 @@
 import client from './client';
-import type { ApiResponse, PagedResponse, ProductResponse, UnitOfMeasure } from '../types';
+import type { ApiResponse, PagedResponse, ProductResponse, ProductScanResponse, UnitOfMeasure } from '../types';
 
 export interface ProductPayload {
   sku: string;
@@ -33,6 +33,10 @@ export const getAll = (params: ProductPageParams = {}) => {
 
 export const getByBarcode = (barcode: string) =>
   client.get<ApiResponse<ProductResponse>>(`/products/barcode/${encodeURIComponent(barcode)}`);
+
+/** Resolves anything the till scanned: a product barcode or a scale label (weight/price). */
+export const scan = (code: string) =>
+  client.get<ApiResponse<ProductScanResponse>>(`/products/scan/${encodeURIComponent(code)}`);
 
 export const getById = (id: number) =>
   client.get<ApiResponse<ProductResponse>>(`/products/${id}`);

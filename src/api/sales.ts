@@ -4,6 +4,7 @@ import type { ApiResponse, PagedResponse, SaleResponse, PaymentMethod } from '..
 export interface SaleItemPayload {
   productId: number;
   quantity: number;
+  manualWeight?: boolean;
 }
 
 export interface CreateSalePayload {

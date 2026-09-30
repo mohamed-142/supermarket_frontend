@@ -102,8 +102,10 @@ export interface SaleItemResponse {
   productName: string;
   productSku: string;
   quantity: number;
+  unitOfMeasure: UnitOfMeasure;
   unitPrice: number;
   totalPrice: number;
+  manualWeight: boolean;
 }
 
 export interface SaleResponse {
@@ -187,6 +189,15 @@ export interface SessionSummaryReportResponse {
 export interface CartItem {
   product: ProductResponse;
   quantity: number;
+  /** True when the cashier typed the weight instead of scanning a scale label (audit flag). */
+  manualWeight?: boolean;
+}
+
+/** Result of GET /products/scan/{code}: a product barcode, or a scale label carrying the quantity. */
+export interface ProductScanResponse {
+  product: ProductResponse;
+  quantity: number | null;
+  scaleLabel: boolean;
 }
 
 export interface CustomerResponse {

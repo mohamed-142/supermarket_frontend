@@ -19,8 +19,9 @@ import PriceCheckDialog from '../features/pos/components/PriceCheckDialog';
 import ShortcutHintsBar from '../features/pos/components/ShortcutHintsBar';
 import POSHeader from '../features/pos/components/POSHeader';
 import NoSessionOverlay from '../features/pos/components/NoSessionOverlay';
+import { cartSubtotal, isFractionalUnit } from '../utils/quantity';
 
-type Dialog = 'search' | 'quantity' | 'discount' | 'held' | 'priceCheck' | null;
+type Dialog = 'search' | 'quantity' | 'weight' | 'discount' | 'held' | 'priceCheck' | null;
 
 const PAYMENT_CYCLE: PaymentMethod[] = ['CASH', 'CARD', 'INSTAPAY', 'WALLET'];
 
@@ -41,6 +42,8 @@ export default function POS() {
   const [receipt, setReceipt] = useState<SaleResponse | null>(null);
   const [error, setError] = useState('');
   const [dialog, setDialog] = useState<Dialog>(null);
+  /** Weighed product added without a scale label, waiting for the cashier to type its weight. */
+  const [weighing, setWeighing] = useState<ProductResponse | null>(null);
 
   const barcodeRef = useRef<HTMLInputElement>(null);
   const cart = useCart();
@@ -68,9 +71,9 @@ export default function POS() {
 
   // --- Adding products -------------------------------------------------------
 
-  const addProduct = useCallback((product: ProductResponse) => {
+  const addProduct = useCallback((product: ProductResponse, quantity = 1, manualWeight = false) => {
     setBarcodeError('');
-    const result = cart.addByProduct(product);
+    const result = cart.addByProduct(product, quantity, manualWeight);
     if (result === 'inactive') {
       setError(t('productInactive'));
     } else if (result === 'insufficient-stock') {
@@ -81,30 +84,49 @@ export default function POS() {
     return result;
   }, [cart, t]);
 
+  /**
+   * Weighed products without a scale label need their weight typed in; everything else adds 1.
+   * Returns true when the weight dialog was opened, so callers leave focus on it.
+   */
+  const addOrAskWeight = useCallback((product: ProductResponse): boolean => {
+    if (isFractionalUnit(product.unitOfMeasure) && product.isActive) {
+      setWeighing(product);
+      setDialog('weight');
+      return true;
+    }
+    addProduct(product);
+    return false;
+  }, [addProduct]);
+
   const handleBarcodeSubmit = async (value: string) => {
     setBarcodeError('');
     setScanning(true);
+    let askedWeight = false;
     try {
-      const res = await productsApi.getByBarcode(value);
-      addProduct(res.data.data);
-    } catch {
-      setBarcodeError(t('productNotFound'));
+      const { product, quantity } = (await productsApi.scan(value)).data.data;
+      if (quantity !== null) {
+        addProduct(product, Number(quantity));
+      } else {
+        askedWeight = addOrAskWeight(product);
+      }
+    } catch (err: unknown) {
+      const response = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
+      setBarcodeError(response?.status === 404 ? t('productNotFound') : response?.data?.message ?? t('scanError'));
     } finally {
       setBarcode('');
       setScanning(false);
-      refocusBarcode();
+      if (!askedWeight) refocusBarcode();
     }
   };
 
   const handleProductPicked = (product: ProductResponse) => {
-    addProduct(product);
     setDialog(null);
-    refocusBarcode();
+    if (!addOrAskWeight(product)) refocusBarcode();
   };
 
   // --- Totals ----------------------------------------------------------------
 
-  const subtotal = cart.items.reduce((sum, c) => sum + Number(c.product.sellingPrice) * c.quantity, 0);
+  const subtotal = cartSubtotal(cart.items);
   const total = Math.max(0, subtotal - discount);
 
   // --- Checkout --------------------------------------------------------------
@@ -116,7 +138,7 @@ export default function POS() {
     setSubmitting(true);
     try {
       const res = await salesApi.create({
-        items: cart.items.map((c) => ({ productId: c.product.id, quantity: c.quantity })),
+        items: cart.items.map((c) => ({ productId: c.product.id, quantity: c.quantity, manualWeight: !!c.manualWeight })),
         discount,
         paymentMethod,
       });
@@ -240,9 +262,22 @@ export default function POS() {
 
       {dialog === 'quantity' && selectedItem && (
         <QuantityDialog
-          item={selectedItem}
-          onConfirm={(qty) => { cart.setQuantity(selectedItem.product.id, qty); closeDialog(); }}
+          product={selectedItem.product}
+          initialQuantity={selectedItem.quantity}
+          onConfirm={(qty) => {
+            cart.setQuantity(selectedItem.product.id, qty, isFractionalUnit(selectedItem.product.unitOfMeasure));
+            closeDialog();
+          }}
           onClose={closeDialog}
+        />
+      )}
+
+      {dialog === 'weight' && weighing && (
+        <QuantityDialog
+          product={weighing}
+          title={t('enterWeightTitle', { name: weighing.name })}
+          onConfirm={(qty) => { addProduct(weighing, qty, true); setWeighing(null); closeDialog(); }}
+          onClose={() => { setWeighing(null); closeDialog(); }}
         />
       )}
 

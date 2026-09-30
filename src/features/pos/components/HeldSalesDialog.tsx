@@ -5,6 +5,7 @@ import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useFormatDate } from '../../../hooks/useFormatDate';
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
 import { POS_SHORTCUTS } from '../posShortcuts';
+import { cartSubtotal } from '../../../utils/quantity';
 import type { HeldSale } from '../hooks/useCart';
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 }
 
 function heldTotal(held: HeldSale): number {
-  const subtotal = held.items.reduce((sum, c) => sum + Number(c.product.sellingPrice) * c.quantity, 0);
+  const subtotal = cartSubtotal(held.items);
   return Math.max(0, subtotal - held.discount);
 }
 

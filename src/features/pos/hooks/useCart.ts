@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { CartItem, ProductResponse } from '../../../types';
+import { roundQuantity } from '../../../utils/quantity';
 
 export interface HeldSale {
   id: number;
@@ -22,33 +23,40 @@ export function useCart() {
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [heldSales, setHeldSales] = useState<HeldSale[]>([]);
 
-  const addByProduct = useCallback((product: ProductResponse): AddResult => {
+  /**
+   * Adds `quantity` of a product (1 by default; a scale label carries its own weight).
+   * Adding a product already in the cart increases that line instead of adding a second one.
+   */
+  const addByProduct = useCallback((product: ProductResponse, quantity = 1, manualWeight = false): AddResult => {
     if (!product.isActive) return 'inactive';
 
     let result: AddResult = 'added';
     setItems((prev) => {
       const existing = prev.find((c) => c.product.id === product.id);
-      const currentQty = existing?.quantity ?? 0;
-      if (currentQty >= product.stockQuantity || product.stockQuantity < 1) {
+      const newQty = roundQuantity((existing?.quantity ?? 0) + quantity);
+      if (newQty > Number(product.stockQuantity)) {
         result = 'insufficient-stock';
         return prev;
       }
       result = existing ? 'incremented' : 'added';
       if (existing) {
-        return prev.map((c) => (c.product.id === product.id ? { ...c, quantity: c.quantity + 1 } : c));
+        return prev.map((c) => (c.product.id === product.id
+          ? { ...c, quantity: newQty, manualWeight: c.manualWeight || manualWeight }
+          : c));
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity: newQty, manualWeight }];
     });
     return result;
   }, []);
 
-  const setQuantity = useCallback((productId: number, quantity: number) => {
+  /** Replaces a line's quantity (F4). Retyping a weighed line's quantity flags it as a typed weight. */
+  const setQuantity = useCallback((productId: number, quantity: number, manualWeight = false) => {
     setItems((prev) => {
       if (quantity <= 0) return prev.filter((c) => c.product.id !== productId);
       return prev.map((c) => {
         if (c.product.id !== productId) return c;
-        const capped = Math.min(quantity, c.product.stockQuantity);
-        return { ...c, quantity: capped };
+        const capped = Math.min(roundQuantity(quantity), Number(c.product.stockQuantity));
+        return { ...c, quantity: capped, manualWeight: c.manualWeight || manualWeight };
       });
     });
   }, []);

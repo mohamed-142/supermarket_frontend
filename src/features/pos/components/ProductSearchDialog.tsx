@@ -5,6 +5,7 @@ import * as productsApi from '../../../api/products';
 import type { ProductResponse } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
+import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
 import { POS_SHORTCUTS } from '../posShortcuts';
 
 interface Props {
@@ -14,7 +15,8 @@ interface Props {
 
 export default function ProductSearchDialog({ onSelect, onClose }: Props) {
   const { t } = useTranslation('pos');
-  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatQuantity } = useFormatQuantity();
+  const { formatCurrency } = useFormatCurrency();
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,7 @@ export default function ProductSearchDialog({ onSelect, onClose }: Props) {
                 </div>
                 <div className="shrink-0 text-end">
                   <p className="text-base font-semibold text-indigo-600">{formatCurrency(product.sellingPrice)}</p>
-                  <p className="text-sm text-gray-400">{localizeDigits(t('inStock', { count: product.stockQuantity }))}</p>
+                  <p className="text-sm text-gray-400">{t('inStock', { count: Number(product.stockQuantity), formatted: formatQuantity(product.stockQuantity, product.unitOfMeasure) })}</p>
                 </div>
               </button>
             ))

@@ -32,5 +32,6 @@
   "allCategories": "All Categories",
   "selectCategory": "Select category…",
   "deleteConfirm": "Delete product \"{{name}}\"?",
-  "deleteError": "Could not delete product"
+  "deleteError": "Could not delete product",
+  "skuScaleHint": "Sold by weight/volume: the SKU must be exactly 5 digits — it is the item code printed on scale labels."
 }

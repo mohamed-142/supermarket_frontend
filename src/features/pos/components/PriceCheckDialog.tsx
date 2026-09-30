@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import * as productsApi from '../../../api/products';
 import type { ProductResponse } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
+import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
 import Modal from '../../../components/Modal';
 
 interface Props {
@@ -16,7 +17,8 @@ interface Props {
  */
 export default function PriceCheckDialog({ onClose }: Props) {
   const { t } = useTranslation('pos');
-  const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatQuantity } = useFormatQuantity();
+  const { formatCurrency } = useFormatCurrency();
   const [value, setValue] = useState('');
   const [result, setResult] = useState<ProductResponse | null>(null);
   const [error, setError] = useState('');
@@ -70,7 +72,7 @@ export default function PriceCheckDialog({ onClose }: Props) {
           <div className="text-center bg-indigo-50 rounded-lg p-5">
             <p className="text-lg font-semibold text-gray-900">{result.name}</p>
             <p className="mt-2 text-2xl font-bold text-indigo-600">{formatCurrency(result.sellingPrice)}</p>
-            <p className="mt-2 text-sm text-gray-500">{localizeDigits(t('inStock', { count: result.stockQuantity }))}</p>
+            <p className="mt-2 text-sm text-gray-500">{t('inStock', { count: Number(result.stockQuantity), formatted: formatQuantity(result.stockQuantity, result.unitOfMeasure) })}</p>
           </div>
         )}
 

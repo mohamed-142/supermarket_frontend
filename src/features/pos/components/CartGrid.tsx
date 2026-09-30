@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { CartItem } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
+import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
+import { lineTotal as computeLineTotal } from '../../../utils/quantity';
 
 interface Props {
   items: CartItem[];
@@ -16,6 +18,7 @@ interface Props {
 export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
   const { t } = useTranslation('pos');
   const { formatCurrency, localizeDigits } = useFormatCurrency();
+  const { formatQuantity } = useFormatQuantity();
 
   if (items.length === 0) {
     return (
@@ -59,7 +62,7 @@ export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
           <tbody className="divide-y divide-gray-100">
             {items.map((item, index) => {
               const selected = index === selectedIndex;
-              const lineTotal = Number(item.product.sellingPrice) * item.quantity;
+              const lineTotal = computeLineTotal(Number(item.product.sellingPrice), item.quantity);
 
               return (
                 <tr
@@ -93,11 +96,16 @@ export default function CartGrid({ items, selectedIndex, onSelectRow }: Props) {
 
                   {/* Quantity badge */}
                   <td className="pe-3 py-2.5 text-center">
-                    <span className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
+                    <span className={`inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-full text-sm font-bold tabular-nums whitespace-nowrap ${
                       selected ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-900'
                     }`}>
-                      {localizeDigits(String(item.quantity))}
+                      {formatQuantity(item.quantity, item.product.unitOfMeasure)}
                     </span>
+                    {item.manualWeight && (
+                      <span className={`block mt-0.5 text-[10px] font-semibold uppercase ${selected ? 'text-amber-200' : 'text-amber-600'}`}>
+                        {t('manualWeightBadge')}
+                      </span>
+                    )}
                   </td>
 
                   {/* Unit price */}
