@@ -91,9 +91,5 @@
   "enterWeightTitle": "Enter weight — {{name}}",
   "quantityInvalid": "Enter a valid quantity (up to 3 decimals; whole numbers for items sold by the piece)",
   "manualWeightBadge": "Typed",
-  "scanError": "Could not read this code",
-  "unitKILOGRAM": "kg",
-  "unitGRAM": "g",
-  "unitLITER": "L",
-  "unitMILLILITER": "ml"
+  "scanError": "Could not read this code"
 }

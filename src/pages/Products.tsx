@@ -12,6 +12,7 @@ import type { ProductPayload } from '../api/products';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { isFractionalUnit } from '../utils/quantity';
 import { useFormatQuantity } from '../hooks/useFormatQuantity';
+import { useEnumLabels } from '../hooks/useEnumLabels';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 const emptyForm: ProductPayload = {
@@ -24,6 +25,7 @@ export default function Products() {
   const { t } = useTranslation('products');
   const { t: tCommon } = useTranslation('common');
   const { formatQuantity } = useFormatQuantity();
+  const { unitName } = useEnumLabels();
   const { formatCurrency } = useFormatCurrency();
 
   const [products, setProducts] = useState<ProductResponse[]>([]);
@@ -212,7 +214,7 @@ export default function Products() {
                   <td className="px-4 py-3 text-gray-500">{p.categoryName}</td>
                   <td className="px-4 py-3 text-end font-medium">{formatCurrency(p.sellingPrice)}</td>
                   <td className="px-4 py-3 text-end text-gray-500">{formatCurrency(p.costPrice)}</td>
-                  <td className="px-4 py-3 text-gray-500">{p.unitOfMeasure}</td>
+                  <td className="px-4 py-3 text-gray-500">{unitName(p.unitOfMeasure)}</td>
                   <td className="px-4 py-3 text-center">{stockBadge(p)}</td>
                   <td className="px-4 py-3 text-center">
                     <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${p.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
@@ -283,7 +285,7 @@ export default function Products() {
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldUnitOfMeasure')} *</label>
               <select value={form.unitOfMeasure} onChange={(e) => setField('unitOfMeasure', e.target.value)} required className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                {UNIT_OF_MEASURE_OPTIONS.map((u) => <option key={u} value={u}>{u}</option>)}
+                {UNIT_OF_MEASURE_OPTIONS.map((u) => <option key={u} value={u}>{unitName(u)}</option>)}
               </select>
             </div>
             <div>

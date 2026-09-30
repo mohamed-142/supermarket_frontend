@@ -7,11 +7,13 @@ import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
 import LanguageToggle from './LanguageToggle';
 import Modal from './Modal';
+import { useEnumLabels } from '../hooks/useEnumLabels';
 import * as sessionsApi from '../api/sessions';
 
 export default function Layout() {
   const { t } = useTranslation('layout');
   const { t: ts } = useTranslation('sessions');
+  const { roleName } = useEnumLabels();
   const { user, logout } = useAuthStore();
   const { formatCurrency, language } = useFormatCurrency();
   const { formatTime } = useFormatDate();
@@ -236,7 +238,7 @@ export default function Layout() {
               {sidebarOpen && (
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-gray-900 truncate">{user?.username}</p>
-                  <p className="text-xs text-gray-500">{user?.role}</p>
+                  <p className="text-xs text-gray-500">{user ? roleName(user.role) : null}</p>
                 </div>
               )}
             </div>

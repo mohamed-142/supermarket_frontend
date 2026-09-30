@@ -8,6 +8,7 @@ import RowActions from '../components/RowActions';
 import Pagination from '../components/Pagination';
 import * as api from '../api/employees';
 import type { EmployeeResponse } from '../types';
+import { useEnumLabels } from '../hooks/useEnumLabels';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
 
 interface CreateForm { username: string; password: string; fullName: string; role: 'ADMIN' | 'CASHIER' }
@@ -20,6 +21,7 @@ const emptyPassword: PasswordForm = { currentPassword: '', newPassword: '', conf
 export default function Employees() {
   const { t } = useTranslation('employees');
   const { t: tCommon } = useTranslation('common');
+  const { roleName } = useEnumLabels();
   const { localizeDigits } = useFormatCurrency();
   const { formatDate } = useFormatDate();
   const [employees, setEmployees] = useState<EmployeeResponse[]>([]);
@@ -133,9 +135,9 @@ export default function Employees() {
     }
   };
 
-  const roleBadge = (role: string) => (
+  const roleBadge = (role: 'ADMIN' | 'CASHIER') => (
     <span className={`px-2 py-0.5 rounded-full text-sm font-medium ${role === 'ADMIN' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'}`}>
-      {role}
+      {roleName(role)}
     </span>
   );
 
@@ -219,8 +221,8 @@ export default function Employees() {
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
               <select value={createForm.role} onChange={(e) => setCreateForm({ ...createForm, role: e.target.value as 'ADMIN' | 'CASHIER' })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                <option value="CASHIER">CASHIER</option>
-                <option value="ADMIN">ADMIN</option>
+                <option value="CASHIER">{roleName('CASHIER')}</option>
+                <option value="ADMIN">{roleName('ADMIN')}</option>
               </select>
             </div>
             {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
@@ -270,8 +272,8 @@ export default function Employees() {
             <div>
               <label className="block text-base font-medium text-gray-700 mb-1">{t('fieldRole')} *</label>
               <select value={editForm.role} onChange={(e) => setEditForm({ ...editForm, role: e.target.value as 'ADMIN' | 'CASHIER' })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
-                <option value="CASHIER">CASHIER</option>
-                <option value="ADMIN">ADMIN</option>
+                <option value="CASHIER">{roleName('CASHIER')}</option>
+                <option value="ADMIN">{roleName('ADMIN')}</option>
               </select>
             </div>
             {error && <p className="text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}

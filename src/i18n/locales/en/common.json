@@ -22,5 +22,38 @@
   "status": "Status",
   "from": "From",
   "to": "To",
-  "runReport": "Run Report"
+  "runReport": "Run Report",
+  "units": {
+    "PIECE": "Piece",
+    "KILOGRAM": "Kilogram",
+    "GRAM": "Gram",
+    "LITER": "Liter",
+    "MILLILITER": "Milliliter",
+    "BOTTLE": "Bottle",
+    "CAN": "Can",
+    "BOX": "Box",
+    "BAG": "Bag",
+    "PACK": "Pack",
+    "JAR": "Jar",
+    "CARTON": "Carton",
+    "TIN": "Tin",
+    "TUBE": "Tube",
+    "TUB": "Tub",
+    "BLOCK": "Block",
+    "BUNCH": "Bunch",
+    "ROLL": "Roll",
+    "DOZEN": "Dozen",
+    "DECK": "Deck",
+    "CARD": "Card"
+  },
+  "unitsShort": {
+    "KILOGRAM": "kg",
+    "GRAM": "g",
+    "LITER": "L",
+    "MILLILITER": "ml"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "CASHIER": "Cashier"
+  }
 }

@@ -22,5 +22,38 @@
   "status": "الحالة",
   "from": "من",
   "to": "إلى",
-  "runReport": "تشغيل التقرير"
+  "runReport": "تشغيل التقرير",
+  "units": {
+    "PIECE": "قطعة",
+    "KILOGRAM": "كيلوجرام",
+    "GRAM": "جرام",
+    "LITER": "لتر",
+    "MILLILITER": "مليلتر",
+    "BOTTLE": "زجاجة",
+    "CAN": "علبة معدنية",
+    "BOX": "علبة",
+    "BAG": "كيس",
+    "PACK": "عبوة",
+    "JAR": "برطمان",
+    "CARTON": "كرتونة",
+    "TIN": "علبة صفيح",
+    "TUBE": "أنبوب",
+    "TUB": "علبة بلاستيكية",
+    "BLOCK": "قالب",
+    "BUNCH": "حزمة",
+    "ROLL": "لفة",
+    "DOZEN": "دستة",
+    "DECK": "رزمة",
+    "CARD": "بطاقة"
+  },
+  "unitsShort": {
+    "KILOGRAM": "كجم",
+    "GRAM": "جم",
+    "LITER": "لتر",
+    "MILLILITER": "مل"
+  },
+  "roles": {
+    "ADMIN": "مدير",
+    "CASHIER": "كاشير"
+  }
 }

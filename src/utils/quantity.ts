@@ -1,11 +1,13 @@
 import type { UnitOfMeasure } from '../types';
 
 /** Units sold in fractions (e.g. 0.750 kg). Mirrors the backend's UnitOfMeasure.isFractional(). */
-const FRACTIONAL_UNITS: ReadonlySet<UnitOfMeasure> = new Set<UnitOfMeasure>(['KILOGRAM', 'GRAM', 'LITER', 'MILLILITER']);
+export type FractionalUnit = 'KILOGRAM' | 'GRAM' | 'LITER' | 'MILLILITER';
+
+const FRACTIONAL_UNITS: ReadonlySet<UnitOfMeasure> = new Set<FractionalUnit>(['KILOGRAM', 'GRAM', 'LITER', 'MILLILITER']);
 
 export const QUANTITY_DECIMALS = 3;
 
-export function isFractionalUnit(unit: UnitOfMeasure): boolean {
+export function isFractionalUnit(unit: UnitOfMeasure): unit is FractionalUnit {
   return FRACTIONAL_UNITS.has(unit);
 }
 

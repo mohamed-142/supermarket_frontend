@@ -91,9 +91,5 @@
   "enterWeightTitle": "أدخل الوزن — {{name}}",
   "quantityInvalid": "أدخل كمية صحيحة (حتى ٣ منازل عشرية، وأرقام صحيحة للأصناف التي تباع بالقطعة)",
   "manualWeightBadge": "يدوي",
-  "scanError": "تعذرت قراءة هذا الكود",
-  "unitKILOGRAM": "كجم",
-  "unitGRAM": "جم",
-  "unitLITER": "لتر",
-  "unitMILLILITER": "مل"
+  "scanError": "تعذرت قراءة هذا الكود"
 }
