@@ -75,7 +75,7 @@ export default function Customers() {
   const [ledgerEntries, setLedgerEntries] = useState<CustomerLedgerResponse[]>([]);
   const [ledgerMeta, setLedgerMeta] = useState(EMPTY_PAGE_META);
   const [ledgerLoading, setLedgerLoading] = useState(false);
-  const [ledgerPage, setLedgerPage] = useState(0);
+  const [ledgerSize, setLedgerSize] = useState(DEFAULT_PAGE_SIZE);
   const [ledgerView, setLedgerView] = useState<'list' | 'add'>('list');
   const [ledgerForm, setLedgerForm] = useState<{ transactionType: LedgerTransactionType; amount: string; notes: string }>({
     transactionType: 'PAYMENT',
@@ -261,10 +261,10 @@ export default function Customers() {
   };
 
   // ── Ledger handlers ───────────────────────────────────────────
-  const reloadLedger = async (customerId: number, p = 0) => {
+  const reloadLedger = async (customerId: number, p = 0, s = ledgerSize) => {
     setLedgerLoading(true);
     try {
-      const res = await api.getLedger(customerId, { page: p });
+      const res = await api.getLedger(customerId, { page: p, size: s });
       setLedgerEntries(res.data.data.items);
       setLedgerMeta(res.data.data.meta);
     } finally {
@@ -274,14 +274,12 @@ export default function Customers() {
 
   const openLedger = async (c: CustomerResponse) => {
     setLedgerCustomer(c);
-    setLedgerPage(0);
     setLedgerView('list');
     await reloadLedger(c.id, 0);
   };
 
   const handleLedgerPageChange = (p: number) => {
     if (!ledgerCustomer) return;
-    setLedgerPage(p);
     reloadLedger(ledgerCustomer.id, p);
   };
 
@@ -307,7 +305,6 @@ export default function Customers() {
         amount: parseFloat(ledgerForm.amount),
         notes: ledgerForm.notes || undefined,
       });
-      setLedgerPage(0);
       await reloadLedger(ledgerCustomer.id, 0);
       backToLedgerList();
       load(page, size, search, filter);
@@ -825,7 +822,7 @@ export default function Customers() {
                     <Pagination
                       meta={ledgerMeta}
                       onPageChange={handleLedgerPageChange}
-                      onSizeChange={(s) => { setLedgerPage(0); api.getLedger(ledgerCustomer.id, { page: 0, size: s }).then((r) => { setLedgerEntries(r.data.data.items); setLedgerMeta(r.data.data.meta); }); }}
+                      onSizeChange={(s) => { setLedgerSize(s); reloadLedger(ledgerCustomer.id, 0, s); }}
                     />
                   )}
                 </div>
