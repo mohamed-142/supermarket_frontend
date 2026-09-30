@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import i18n from '../i18n';
+import i18n, { initialLanguage } from '../i18n';
 import type { SupportedLanguage } from '../i18n';
 
 interface LanguageState {
@@ -13,7 +13,7 @@ function applyDirection(lang: SupportedLanguage): void {
 }
 
 export const useLanguageStore = create<LanguageState>((set) => ({
-  language: (localStorage.getItem('supermarket_lang') as SupportedLanguage) ?? 'en',
+  language: initialLanguage(),
   setLanguage: (lang) => {
     void i18n.changeLanguage(lang);
     applyDirection(lang);
@@ -21,6 +21,4 @@ export const useLanguageStore = create<LanguageState>((set) => ({
   },
 }));
 
-applyDirection(
-  (localStorage.getItem('supermarket_lang') as SupportedLanguage) ?? 'en',
-);
+applyDirection(initialLanguage());

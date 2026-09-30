@@ -29,10 +29,22 @@ import arCustomers from './locales/ar/customers.json';
 export const supportedLngs = ['en', 'ar'] as const;
 export type SupportedLanguage = (typeof supportedLngs)[number];
 
+const LANGUAGE_STORAGE_KEY = 'supermarket_lang';
+
+/** The language chosen on the switcher last time; Arabic on a first visit. */
+export function initialLanguage(): SupportedLanguage {
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'en' ? 'en' : 'ar';
+  } catch {
+    return 'ar';
+  }
+}
+
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
+    lng: initialLanguage(),
     defaultNS: 'common',
     fallbackLng: 'en',
     supportedLngs,
@@ -40,7 +52,7 @@ void i18n
     detection: {
       order: ['localStorage'],
       caches: ['localStorage'],
-      lookupLocalStorage: 'supermarket_lang',
+      lookupLocalStorage: LANGUAGE_STORAGE_KEY,
     },
     resources: {
       en: {
