@@ -47,8 +47,7 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
   const quantityStep = isFractionalUnit(unit) ? '0.001' : '1';
 
   const [tab, setTab] = useState<Tab>('receive');
-  const [stock, setStock] = useState(Number(product.stockQuantity));
-  const [notice, setNotice] = useState('');
+  const stock = Number(product.stockQuantity);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -68,7 +67,6 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
   const switchTab = (next: Tab) => {
     setTab(next);
     setError('');
-    setNotice('');
     if (next === 'history') loadHistory(0, size, filters);
   };
 
@@ -97,23 +95,17 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
     loadHistory(0, size, next);
   };
 
-  const afterSave = (movement: StockMovementResponse) => {
-    setStock(Number(movement.stockAfter));
-    setNotice(t('saved', { stock: formatQuantity(movement.stockAfter, unit) }));
-    onChanged();
-  };
-
-  const submit = async (e: React.FormEvent, send: () => Promise<StockMovementResponse>, reset: () => void) => {
+  /** Closes on success (the product list refreshes with the new stock); stays open with the message on error. */
+  const submit = async (e: React.FormEvent, send: () => Promise<StockMovementResponse>) => {
     e.preventDefault();
     setSaving(true);
     setError('');
-    setNotice('');
     try {
-      afterSave(await send());
-      reset();
+      await send();
+      onChanged();
+      onClose();
     } catch (err) {
       setError(apiMessage(err) ?? tCommon('error'));
-    } finally {
       setSaving(false);
     }
   };
@@ -130,8 +122,7 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
       unitCost: receiveForm.unitCost ? Number(receiveForm.unitCost) : undefined,
       supplierName: receiveForm.supplierName || undefined,
       supplierInvoiceNumber: receiveForm.supplierInvoiceNumber || undefined,
-    })).data.data,
-    () => setReceiveForm({ quantity: '', unitCost: '', supplierName: '', supplierInvoiceNumber: '' }));
+    })).data.data);
 
   const handleAdjust = (e: React.FormEvent) => submit(e,
     async () => (await stockApi.adjust({
@@ -139,8 +130,7 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
       type: adjustForm.type,
       quantity: adjustQuantity,
       reason: adjustForm.reason,
-    })).data.data,
-    () => setAdjustForm({ ...adjustForm, quantity: '', reason: '' }));
+    })).data.data);
 
   const details = (m: StockMovementResponse) => [
     m.supplierName,
@@ -173,7 +163,6 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
         </p>
       </div>
 
-      {notice && <p className="mb-3 text-base text-green-700 bg-green-50 px-3 py-2 rounded-lg">{notice}</p>}
       {error && <p className="mb-3 text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
       {tab === 'receive' && (

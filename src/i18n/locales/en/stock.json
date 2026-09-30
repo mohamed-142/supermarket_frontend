@@ -16,7 +16,6 @@
   "notEnoughStock": "Not enough stock for this",
   "submitReceive": "Receive",
   "submitAdjust": "Save adjustment",
-  "saved": "Saved. Stock is now {{stock}}",
   "allTypes": "All types",
   "from": "From",
   "to": "To",

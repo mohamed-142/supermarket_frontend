@@ -16,7 +16,6 @@
   "notEnoughStock": "المخزون لا يكفي لهذه الحركة",
   "submitReceive": "استلام",
   "submitAdjust": "حفظ التسوية",
-  "saved": "تم الحفظ. المخزون الآن {{stock}}",
   "allTypes": "كل الأنواع",
   "from": "من",
   "to": "إلى",
