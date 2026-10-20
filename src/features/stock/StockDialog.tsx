@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Modal from '../../components/Modal';
 import Pagination from '../../components/Pagination';
@@ -14,10 +15,11 @@ import { isFractionalUnit } from '../../utils/quantity';
 import { ADJUSTMENT_TYPES, isIncoming, previewStockAfter } from '../../utils/stockMovement';
 import { useApiError } from '../../hooks/useApiError';
 
-type Tab = 'receive' | 'adjust' | 'history';
+type Tab = 'adjust' | 'history';
 
 const ALL_TYPES: StockMovementType[] = [
-  'OPENING_BALANCE', 'RECEIVE', 'SALE', 'RETURN', 'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'DAMAGE', 'EXPIRED',
+  'OPENING_BALANCE', 'RECEIVE', 'DELIVERY_CANCELLED', 'SALE', 'RETURN',
+  'ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'DAMAGE', 'EXPIRED',
 ];
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none';
@@ -30,7 +32,7 @@ interface Props {
   onChanged: () => void;
 }
 
-/** G2: the only place stock changes by hand. Receive goods, adjust with a reason, or read the history. */
+/** G2: the only place stock changes by hand: adjust with a reason, or read the history. Goods arrive as deliveries. */
 export default function StockDialog({ product, onClose, onChanged }: Props) {
   const { t } = useTranslation('stock');
   const apiError = useApiError();
@@ -44,12 +46,11 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
   const unit = product.unitOfMeasure;
   const quantityStep = isFractionalUnit(unit) ? '0.001' : '1';
 
-  const [tab, setTab] = useState<Tab>('receive');
+  const [tab, setTab] = useState<Tab>('adjust');
   const stock = Number(product.stockQuantity);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const [receiveForm, setReceiveForm] = useState({ quantity: '', unitCost: '', supplierName: '', supplierInvoiceNumber: '' });
   const [adjustForm, setAdjustForm] = useState<{ type: StockAdjustmentType; quantity: string; reason: string }>(
     { type: 'DAMAGE', quantity: '', reason: '' },
   );
@@ -108,19 +109,8 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
     }
   };
 
-  const receiveQuantity = Number(receiveForm.quantity);
   const adjustQuantity = Number(adjustForm.quantity);
-  const receivePreview = receiveQuantity > 0 ? previewStockAfter(stock, 'RECEIVE', receiveQuantity) : null;
   const adjustPreview = adjustQuantity > 0 ? previewStockAfter(stock, adjustForm.type, adjustQuantity) : null;
-
-  const handleReceive = (e: React.FormEvent) => submit(e,
-    async () => (await stockApi.receive({
-      productId: product.id,
-      quantity: receiveQuantity,
-      unitCost: receiveForm.unitCost ? Number(receiveForm.unitCost) : undefined,
-      supplierName: receiveForm.supplierName || undefined,
-      supplierInvoiceNumber: receiveForm.supplierInvoiceNumber || undefined,
-    })).data.data);
 
   const handleAdjust = (e: React.FormEvent) => submit(e,
     async () => (await stockApi.adjust({
@@ -131,8 +121,8 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
     })).data.data);
 
   const details = (m: StockMovementResponse) => [
-    m.supplierName,
-    m.supplierInvoiceNumber && t('invoiceRef', { number: m.supplierInvoiceNumber }),
+    m.supplierNameAr != null && localizedName(m.supplierNameAr, m.supplierNameEn),
+    m.invoiceNumber && t('invoiceRef', { number: m.invoiceNumber }),
     m.unitCost != null && t('costRef', { cost: formatCurrency(m.unitCost) }),
     m.referenceType === 'SALE' && m.referenceId != null && t('saleRef', { id: m.referenceId }),
     m.reason,
@@ -152,7 +142,6 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
     <Modal title={t('title', { name: localizedName(product.nameAr, product.nameEn) })} onClose={onClose} size="xl">
       <div className="flex items-center justify-between mb-4">
         <div className="flex gap-2">
-          <button type="button" className={tabClass('receive')} onClick={() => switchTab('receive')}>{t('tabReceive')}</button>
           <button type="button" className={tabClass('adjust')} onClick={() => switchTab('adjust')}>{t('tabAdjust')}</button>
           <button type="button" className={tabClass('history')} onClick={() => switchTab('history')}>{t('tabHistory')}</button>
         </div>
@@ -161,40 +150,8 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
         </p>
       </div>
 
+      <p className="mb-3 text-sm text-gray-500">{t('receiveHint')}</p>
       {error && <p className="mb-3 text-base text-red-600 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-
-      {tab === 'receive' && (
-        <form onSubmit={handleReceive} className="grid grid-cols-2 gap-4">
-          <div>
-            <label className={labelClass}>{t('fieldQuantity')} *</label>
-            <input type="number" min={quantityStep} step={quantityStep} required autoFocus value={receiveForm.quantity}
-              onChange={(e) => setReceiveForm({ ...receiveForm, quantity: e.target.value })} className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass}>{t('fieldUnitCost')}</label>
-            <input type="number" min="0.01" step="0.01" value={receiveForm.unitCost}
-              onChange={(e) => setReceiveForm({ ...receiveForm, unitCost: e.target.value })} className={inputClass} />
-            <p className="text-sm text-gray-500 mt-1">{t('unitCostHint')}</p>
-          </div>
-          <div>
-            <label className={labelClass}>{t('fieldSupplier')}</label>
-            <input type="text" maxLength={150} value={receiveForm.supplierName}
-              onChange={(e) => setReceiveForm({ ...receiveForm, supplierName: e.target.value })} className={inputClass} />
-          </div>
-          <div>
-            <label className={labelClass}>{t('fieldInvoice')}</label>
-            <input type="text" dir="ltr" maxLength={100} value={receiveForm.supplierInvoiceNumber}
-              onChange={(e) => setReceiveForm({ ...receiveForm, supplierInvoiceNumber: e.target.value })} className={inputClass} />
-          </div>
-          <div className="col-span-2 flex items-center justify-between">
-            {preview(receivePreview) || <span />}
-            <button type="submit" disabled={saving || !(receiveQuantity > 0)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-base font-medium rounded-lg disabled:opacity-60">
-              {saving ? tCommon('saving') : t('submitReceive')}
-            </button>
-          </div>
-        </form>
-      )}
 
       {tab === 'adjust' && (
         <form onSubmit={handleAdjust} className="grid grid-cols-2 gap-4">
@@ -274,7 +231,14 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
                     </td>
                     <td className="px-3 py-2 text-end whitespace-nowrap">{formatQuantity(m.stockAfter, m.unitOfMeasure)}</td>
                     <td className="px-3 py-2 text-gray-500">{m.employeeUsername ?? t('bySystem')}</td>
-                    <td className="px-3 py-2 text-gray-500">{details(m) || '—'}</td>
+                    <td className="px-3 py-2 text-gray-500">
+                      {m.deliveryId != null && m.deliveryNumber && (
+                        <Link to={`/deliveries?open=${m.deliveryId}`} className="text-indigo-600 hover:underline me-2">
+                          <bdi>{t('deliveryRef', { number: m.deliveryNumber })}</bdi>
+                        </Link>
+                      )}
+                      {details(m) || (m.deliveryId == null && '—')}
+                    </td>
                   </tr>
                 ))}
               </tbody>

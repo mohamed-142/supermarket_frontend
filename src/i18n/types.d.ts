@@ -10,6 +10,8 @@ import type enSessions from './locales/en/sessions.json';
 import type enReports from './locales/en/reports.json';
 import type enCustomers from './locales/en/customers.json';
 import type enStock from './locales/en/stock.json';
+import type enSuppliers from './locales/en/suppliers.json';
+import type enDeliveries from './locales/en/deliveries.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -27,6 +29,8 @@ declare module 'i18next' {
       reports: typeof enReports;
       customers: typeof enCustomers;
       stock: typeof enStock;
+      suppliers: typeof enSuppliers;
+      deliveries: typeof enDeliveries;
     };
   }
 }

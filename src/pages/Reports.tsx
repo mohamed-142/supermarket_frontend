@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as api from '../api/reports';
+import PurchasesReport from '../features/reports/PurchasesReport';
 import type {
   SalesReportResponse,
   ProductSalesReportResponse,
   LowStockReportResponse,
   SessionSummaryReportResponse,
+  PurchasesReportResponse,
 } from '../types';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
 import { useLocalizedName } from '../hooks/useLocalizedName';
 import { useApiError } from '../hooks/useApiError';
 
-type Tab = 'sales' | 'products' | 'low-stock' | 'sessions';
+type Tab = 'sales' | 'products' | 'purchases' | 'low-stock' | 'sessions';
 
 const today = new Date().toISOString().slice(0, 10);
 const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
@@ -33,6 +35,7 @@ export default function Reports() {
   const [productReport, setProductReport] = useState<ProductSalesReportResponse[]>([]);
   const [lowStock, setLowStock] = useState<LowStockReportResponse | null>(null);
   const [sessions, setSessions] = useState<SessionSummaryReportResponse[]>([]);
+  const [purchases, setPurchases] = useState<PurchasesReportResponse | null>(null);
 
   const run = async () => {
     setLoading(true);
@@ -44,6 +47,9 @@ export default function Reports() {
       } else if (tab === 'products') {
         const res = await api.getProductSalesReport(from, to);
         setProductReport(res.data.data);
+      } else if (tab === 'purchases') {
+        const res = await api.getPurchasesReport(from, to);
+        setPurchases(res.data.data);
       } else if (tab === 'low-stock') {
         const res = await api.getLowStockReport();
         setLowStock(res.data.data);
@@ -61,11 +67,12 @@ export default function Reports() {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'sales', label: t('tabSales') },
     { id: 'products', label: t('tabProducts') },
+    { id: 'purchases', label: t('tabPurchases') },
     { id: 'low-stock', label: t('tabLowStock') },
     { id: 'sessions', label: t('tabSessions') },
   ];
 
-  const needsDateRange = tab === 'sales' || tab === 'products';
+  const needsDateRange = tab === 'sales' || tab === 'products' || tab === 'purchases';
 
   return (
     <div className="p-8">
@@ -109,6 +116,9 @@ export default function Reports() {
       </div>
 
       {error && <p className="text-base text-red-600 bg-red-50 px-4 py-2 rounded-lg mb-4">{error}</p>}
+
+      {tab === 'purchases' && !purchases && !loading && <p className="text-gray-400">{t('purchasesHint')}</p>}
+      {tab === 'purchases' && purchases && <PurchasesReport key={`${purchases.from}-${purchases.to}`} report={purchases} />}
 
       {tab === 'sales' && salesReport && (
         <div className="space-y-4">

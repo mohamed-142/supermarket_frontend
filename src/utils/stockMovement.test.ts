@@ -5,7 +5,7 @@ import { ADJUSTMENT_TYPES, isIncoming, previewStockAfter } from './stockMovement
 describe('stock movements', () => {
   it('adds for goods coming in and subtracts for goods going out', () => {
     expect(['OPENING_BALANCE', 'RECEIVE', 'RETURN', 'ADJUSTMENT_IN'].every((type) => isIncoming(type as never))).toBe(true);
-    expect(['SALE', 'ADJUSTMENT_OUT', 'DAMAGE', 'EXPIRED'].some((type) => isIncoming(type as never))).toBe(false);
+    expect(['SALE', 'DELIVERY_CANCELLED', 'ADJUSTMENT_OUT', 'DAMAGE', 'EXPIRED'].some((type) => isIncoming(type as never))).toBe(false);
   });
 
   it('offers only the four adjustments staff may enter by hand', () => {

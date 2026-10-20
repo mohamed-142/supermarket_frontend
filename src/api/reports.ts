@@ -6,6 +6,8 @@ import type {
   ProductSalesReportResponse,
   LowStockReportResponse,
   SessionSummaryReportResponse,
+  PurchasesReportResponse,
+  SupplierPurchasesReportResponse,
 } from '../types';
 
 export const getSalesReport = (from: string, to: string) =>
@@ -29,3 +31,13 @@ export const getSessionSummaries = () =>
 
 export const getSessionSummary = (sessionId: number) =>
   client.get<ApiResponse<SessionSummaryReportResponse>>(`/reports/sessions/${sessionId}`);
+
+/** Spending per supplier, biggest first; cancelled deliveries left out. */
+export const getPurchasesReport = (from: string, to: string) =>
+  client.get<ApiResponse<PurchasesReportResponse>>('/reports/purchases', { params: { from, to } });
+
+/** What was bought from one supplier, per product. */
+export const getSupplierPurchasesReport = (supplierId: number, from: string, to: string) =>
+  client.get<ApiResponse<SupplierPurchasesReportResponse>>(`/reports/purchases/suppliers/${supplierId}`, {
+    params: { from, to },
+  });

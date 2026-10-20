@@ -254,7 +254,7 @@ export interface CustomerLedgerResponse {
 }
 
 export type StockMovementType =
-  | 'OPENING_BALANCE' | 'RECEIVE' | 'SALE' | 'RETURN'
+  | 'OPENING_BALANCE' | 'RECEIVE' | 'DELIVERY_CANCELLED' | 'SALE' | 'RETURN'
   | 'ADJUSTMENT_IN' | 'ADJUSTMENT_OUT' | 'DAMAGE' | 'EXPIRED';
 
 /** The movement types staff enter by hand; the rest are recorded by the system. */
@@ -272,12 +272,112 @@ export interface StockMovementResponse {
   quantity: number;
   stockAfter: number;
   unitCost: number | null;
-  supplierName: string | null;
-  supplierInvoiceNumber: string | null;
+  /** The delivery of a receipt, or of a cancelled delivery's reversal; null for other movements. */
+  deliveryId: number | null;
+  deliveryNumber: string | null;
+  supplierNameAr: string | null;
+  supplierNameEn: string | null;
+  invoiceNumber: string | null;
   referenceType: 'SALE' | null;
   referenceId: number | null;
   reason: string | null;
   /** Null for movements the system recorded on its own (opening balances). */
   employeeUsername: string | null;
   createdAt: string;
+}
+
+export interface SupplierResponse {
+  id: number;
+  nameAr: string;
+  nameEn: string | null;
+  companyName: string | null;
+  mobile: string | null;
+  isActive: boolean;
+  /** The built-in "New external supplier": choosing it needs a note saying who delivered. */
+  isPlaceholder: boolean;
+  /** The photo is fetched from GET /suppliers/{id}/image. */
+  hasImage: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DeliveryStatus = 'RECEIVED' | 'CANCELLED';
+
+export interface DeliveryLineResponse {
+  movementId: number;
+  productId: number;
+  productSku: string;
+  productNameAr: string | null;
+  productNameEn: string | null;
+  unitOfMeasure: UnitOfMeasure;
+  quantity: number;
+  unitCost: number;
+  lineTotal: number;
+}
+
+interface DeliveryBase {
+  id: number;
+  deliveryNumber: string;
+  supplierId: number;
+  supplierNameAr: string;
+  supplierNameEn: string | null;
+  supplierIsPlaceholder: boolean;
+  supplierNote: string | null;
+  invoiceNumber: string | null;
+  totalCost: number;
+  status: DeliveryStatus;
+  createdByUsername: string;
+  createdAt: string;
+}
+
+export interface DeliveryResponse extends DeliveryBase {
+  cancelReason: string | null;
+  cancelledAt: string | null;
+  cancelledByUsername: string | null;
+  lines: DeliveryLineResponse[];
+  photoIds: number[];
+}
+
+export interface DeliverySummaryResponse extends DeliveryBase {
+  lineCount: number;
+  photoCount: number;
+}
+
+export interface SupplierPurchasesResponse {
+  supplierId: number;
+  supplierNameAr: string;
+  supplierNameEn: string | null;
+  supplierIsPlaceholder: boolean;
+  deliveryCount: number;
+  totalCost: number;
+}
+
+export interface PurchasesReportResponse {
+  from: string;
+  to: string;
+  deliveryCount: number;
+  totalCost: number;
+  suppliers: SupplierPurchasesResponse[];
+}
+
+export interface ProductPurchasesResponse {
+  productId: number;
+  sku: string;
+  nameAr: string | null;
+  nameEn: string | null;
+  unitOfMeasure: UnitOfMeasure;
+  quantity: number;
+  totalCost: number;
+  averageUnitCost: number;
+}
+
+export interface SupplierPurchasesReportResponse {
+  supplierId: number;
+  supplierNameAr: string;
+  supplierNameEn: string | null;
+  from: string;
+  to: string;
+  deliveryCount: number;
+  totalCost: number;
+  products: ProductPurchasesResponse[];
 }

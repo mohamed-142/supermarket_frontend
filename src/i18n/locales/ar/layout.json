@@ -9,5 +9,7 @@
   "sessions": "الجلسات",
   "reports": "التقارير",
   "customers": "العملاء",
-  "logout": "تسجيل الخروج"
+  "logout": "تسجيل الخروج",
+  "suppliers": "الموردون",
+  "deliveries": "التوريدات"
 }

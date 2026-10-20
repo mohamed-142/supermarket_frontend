@@ -63,7 +63,8 @@
     "ADJUSTMENT_IN": "Adjustment in",
     "ADJUSTMENT_OUT": "Adjustment out",
     "DAMAGE": "Damaged",
-    "EXPIRED": "Expired"
+    "EXPIRED": "Expired",
+    "DELIVERY_CANCELLED": "Delivery cancelled"
   },
   "errors": {
     "network": "Can't reach the server. Check the network cable or Wi-Fi, then try again",
@@ -71,5 +72,14 @@
     "server": "The server is not responding. Wait a moment and try again; if it keeps happening tell an administrator",
     "unknown": "Something went wrong. Try again; if it keeps happening tell an administrator"
   },
-  "tryAgain": "Try again"
+  "tryAgain": "Try again",
+  "photos": {
+    "notImage": "{{name}} is not a JPEG, PNG or WebP photo. Choose a photo in one of those formats",
+    "tooLarge": "{{name}} is {{megabytes}} MB, larger than the 2 MB limit. Choose a smaller photo, or take it again at a lower resolution",
+    "tooMany": "A delivery can have at most {{max}} photos. Remove one before adding another",
+    "take": "Take photo",
+    "choose": "Choose file",
+    "remove": "Remove photo",
+    "hint": "JPEG, PNG or WebP, up to 2 MB"
+  }
 }

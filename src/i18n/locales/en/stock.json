@@ -1,20 +1,14 @@
 {
   "title": "Stock: {{name}}",
-  "tabReceive": "Receive",
   "tabAdjust": "Adjust",
   "tabHistory": "History",
   "currentStock": "In stock",
   "stockAfter": "After this",
   "fieldQuantity": "Quantity",
-  "fieldUnitCost": "Unit cost",
-  "unitCostHint": "Optional. Becomes the product's cost price.",
-  "fieldSupplier": "Supplier",
-  "fieldInvoice": "Invoice number",
   "fieldType": "Type",
   "fieldReason": "Reason",
   "reasonPlaceholder": "e.g. shelf count, dropped carton",
   "notEnoughStock": "Not enough stock for this",
-  "submitReceive": "Receive",
   "submitAdjust": "Save adjustment",
   "allTypes": "All types",
   "from": "From",
@@ -29,5 +23,7 @@
   "saleRef": "Sale #{{id}}",
   "invoiceRef": "Invoice {{number}}",
   "costRef": "Cost {{cost}}",
-  "noMovements": "No stock movements."
+  "noMovements": "No stock movements.",
+  "deliveryRef": "Delivery {{number}}",
+  "receiveHint": "Goods are received on the Deliveries page."
 }

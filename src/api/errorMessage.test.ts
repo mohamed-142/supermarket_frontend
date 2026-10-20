@@ -6,6 +6,8 @@ import enPos from '../i18n/locales/en/pos.json';
 import arPos from '../i18n/locales/ar/pos.json';
 import enAuth from '../i18n/locales/en/auth.json';
 import arAuth from '../i18n/locales/ar/auth.json';
+import enDeliveries from '../i18n/locales/en/deliveries.json';
+import arDeliveries from '../i18n/locales/ar/deliveries.json';
 
 const t = (key: string) => `<${key}>`;
 
@@ -69,6 +71,14 @@ describe('screen error texts', () => {
     'ar pos.emptyCartError': arPos.emptyCartError,
     'en pos.noSessionError': enPos.noSessionError,
     'ar pos.noSessionError': arPos.noSessionError,
+    'en photos.notImage': enCommon.photos.notImage,
+    'ar photos.notImage': arCommon.photos.notImage,
+    'en photos.tooLarge': enCommon.photos.tooLarge,
+    'ar photos.tooLarge': arCommon.photos.tooLarge,
+    'en photos.tooMany': enCommon.photos.tooMany,
+    'ar photos.tooMany': arCommon.photos.tooMany,
+    'en deliveries.noSupplierMatch': enDeliveries.noSupplierMatch,
+    'ar deliveries.noSupplierMatch': arDeliveries.noSupplierMatch,
   };
 
   it.each(Object.entries(texts))('%s says what went wrong and what to do', (_, text) => {

@@ -10,6 +10,8 @@ import POS from './pages/POS';
 import Sessions from './pages/Sessions';
 import Reports from './pages/Reports';
 import Customers from './pages/Customers';
+import Suppliers from './pages/Suppliers';
+import Deliveries from './pages/Deliveries';
 
 export default function App() {
   return (
@@ -46,6 +48,14 @@ export default function App() {
           <Route
             path="customers"
             element={<ProtectedRoute adminOnly><Customers /></ProtectedRoute>}
+          />
+          <Route
+            path="suppliers"
+            element={<ProtectedRoute adminOnly><Suppliers /></ProtectedRoute>}
+          />
+          <Route
+            path="deliveries"
+            element={<ProtectedRoute adminOnly><Deliveries /></ProtectedRoute>}
           />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -36,5 +36,16 @@
   "colSales": "المبيعات",
   "colExpected": "المتوقع",
   "colActual": "الفعلي",
-  "salesUnit": "مبيعات"
+  "salesUnit": "مبيعات",
+  "tabPurchases": "المشتريات",
+  "colSupplier": "المورد",
+  "colDeliveries": "التوريدات",
+  "colSpent": "المدفوع",
+  "colQuantity": "الكمية",
+  "colAverageCost": "متوسط تكلفة الوحدة",
+  "totalSpent": "إجمالي المدفوع",
+  "purchasesHint": "اختر التواريخ واضغط عرض التقرير لترى المدفوع لكل مورد.",
+  "boughtFrom": "المشتريات من {{name}}",
+  "allSuppliers": "كل الموردين",
+  "externalHint": "بانتظار النقل إلى المورد الحقيقي"
 }

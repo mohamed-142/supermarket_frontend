@@ -36,5 +36,16 @@
   "colSales": "Sales",
   "colExpected": "Expected",
   "colActual": "Actual",
-  "salesUnit": "sales"
+  "salesUnit": "sales",
+  "tabPurchases": "Purchases",
+  "colSupplier": "Supplier",
+  "colDeliveries": "Deliveries",
+  "colSpent": "Spent",
+  "colQuantity": "Quantity",
+  "colAverageCost": "Avg. unit cost",
+  "totalSpent": "Total spent",
+  "purchasesHint": "Select dates and click Run Report to see what was spent per supplier.",
+  "boughtFrom": "Bought from {{name}}",
+  "allSuppliers": "All suppliers",
+  "externalHint": "Waiting to be moved to the real supplier"
 }

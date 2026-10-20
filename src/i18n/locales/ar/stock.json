@@ -1,20 +1,14 @@
 {
   "title": "المخزون: {{name}}",
-  "tabReceive": "استلام",
   "tabAdjust": "تسوية",
   "tabHistory": "السجل",
   "currentStock": "المتوفر",
   "stockAfter": "بعد الحركة",
   "fieldQuantity": "الكمية",
-  "fieldUnitCost": "تكلفة الوحدة",
-  "unitCostHint": "اختياري. تصبح سعر التكلفة للمنتج.",
-  "fieldSupplier": "المورد",
-  "fieldInvoice": "رقم الفاتورة",
   "fieldType": "النوع",
   "fieldReason": "السبب",
   "reasonPlaceholder": "مثال: جرد الرف، كرتونة سقطت",
   "notEnoughStock": "المخزون لا يكفي لهذه الحركة",
-  "submitReceive": "استلام",
   "submitAdjust": "حفظ التسوية",
   "allTypes": "كل الأنواع",
   "from": "من",
@@ -29,5 +23,7 @@
   "saleRef": "بيع رقم {{id}}",
   "invoiceRef": "فاتورة {{number}}",
   "costRef": "التكلفة {{cost}}",
-  "noMovements": "لا توجد حركات مخزون."
+  "noMovements": "لا توجد حركات مخزون.",
+  "deliveryRef": "توريد {{number}}",
+  "receiveHint": "تُستلم البضاعة من صفحة التوريدات."
 }
