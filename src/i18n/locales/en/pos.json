@@ -12,9 +12,8 @@
   "barcodeLabel": "Scan Barcode",
   "barcodePlaceholder": "Scan or enter barcode, then press Enter…",
   "barcodeAdd": "Add",
-  "productNotFound": "Product not found",
-  "productInactive": "Product is inactive",
-  "insufficientStock": "Insufficient stock for {{name}}",
+  "productInactive": "This product is deactivated. Ask an administrator to activate it before selling it",
+  "insufficientStock": "Not enough stock of {{name}}. Lower the quantity, or receive more stock first",
   "scanAdded": "Added: {{name}}",
   "colProduct": "Product",
   "colBarcode": "Barcode",
@@ -36,9 +35,8 @@
   "checkout": "Checkout — {{total}} EGP",
   "processing": "Processing…",
   "clearCart": "Clear Cart",
-  "noSessionError": "No active session. Open a session first.",
-  "emptyCartError": "Cart is empty.",
-  "saleError": "Failed to process sale",
+  "noSessionError": "You have no open session. Open a session first",
+  "emptyCartError": "The cart is empty. Scan or search for a product first",
   "receiptPreview": "Receipt Preview",
   "receiptStoreName": "SuperMarket POS",
   "receiptStoreTagline": "Your everyday shopping destination",
@@ -90,6 +88,5 @@
   "close": "Close",
   "enterWeightTitle": "Enter weight — {{name}}",
   "quantityInvalid": "Enter a valid quantity (up to 3 decimals; whole numbers for items sold by the piece)",
-  "manualWeightBadge": "Typed",
-  "scanError": "Could not read this code"
+  "manualWeightBadge": "Typed"
 }

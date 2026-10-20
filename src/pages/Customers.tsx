@@ -9,6 +9,8 @@ import type { CustomerResponse, CustomerAddressResponse, CustomerLedgerResponse,
 import type { CustomerPayload, CustomerAddressPayload } from '../api/customers';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
+import { useApiError } from '../hooks/useApiError';
+import ErrorBanner from '../components/ErrorBanner';
 
 const emptyForm: CustomerPayload = {
   fullName: '',
@@ -49,6 +51,7 @@ type AddrView = 'list' | 'add' | 'edit';
 
 export default function Customers() {
   const { t } = useTranslation('customers');
+  const apiError = useApiError();
   const { t: tCommon } = useTranslation('common');
   const { formatCurrency } = useFormatCurrency();
 
@@ -56,6 +59,7 @@ export default function Customers() {
   const [customers, setCustomers] = useState<CustomerResponse[]>([]);
   const [meta, setMeta] = useState(EMPTY_PAGE_META);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterValue>('all');
   const [page, setPage] = useState(0);
@@ -99,11 +103,14 @@ export default function Customers() {
   // ── Data loading ───────────────────────────────────────────────
   const load = async (p = page, s = size, q = search, f = filter) => {
     setLoading(true);
+    setLoadError('');
     try {
       const activeOnly = f === 'active' ? true : f === 'inactive' ? false : undefined;
       const res = await api.getAll({ page: p, size: s, search: q || undefined, activeOnly });
       setCustomers(res.data.data.items);
       setMeta(res.data.data.meta);
+    } catch (err) {
+      setLoadError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -169,8 +176,7 @@ export default function Customers() {
       closeModal();
       load(page, size, search, filter);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -183,9 +189,8 @@ export default function Customers() {
       setDeleteTarget(null);
       load(page, size, search, filter);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
-      alert(msg ?? t('deleteError'));
+      alert(apiError(err));
     }
   };
 
@@ -201,6 +206,8 @@ export default function Customers() {
     setAddrLoading(true);
     try {
       await reloadAddresses(c.id);
+    } catch (err) {
+      setAddrError(apiError(err));
     } finally {
       setAddrLoading(false);
     }
@@ -240,8 +247,7 @@ export default function Customers() {
       await reloadAddresses(addrCustomer.id);
       backToList();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setAddrError(msg ?? tCommon('error'));
+      setAddrError(apiError(err));
     } finally {
       setAddrSaving(false);
     }
@@ -254,9 +260,8 @@ export default function Customers() {
       setAddrDeleteTarget(null);
       await reloadAddresses(addrCustomer.id);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setAddrDeleteTarget(null);
-      alert(msg ?? t('deleteAddressError'));
+      alert(apiError(err));
     }
   };
 
@@ -309,8 +314,7 @@ export default function Customers() {
       backToLedgerList();
       load(page, size, search, filter);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setLedgerError(msg ?? tCommon('error'));
+      setLedgerError(apiError(err));
     } finally {
       setLedgerSaving(false);
     }
@@ -361,6 +365,7 @@ export default function Customers() {
       </div>
 
       {/* Table */}
+      {loadError && <ErrorBanner message={loadError} onRetry={() => load()} />}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />

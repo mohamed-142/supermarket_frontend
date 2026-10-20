@@ -21,6 +21,7 @@ import ShortcutHintsBar from '../features/pos/components/ShortcutHintsBar';
 import POSHeader from '../features/pos/components/POSHeader';
 import NoSessionOverlay from '../features/pos/components/NoSessionOverlay';
 import { cartSubtotal, isFractionalUnit } from '../utils/quantity';
+import { useApiError } from '../hooks/useApiError';
 
 type Dialog = 'search' | 'quantity' | 'weight' | 'discount' | 'held' | 'priceCheck' | null;
 
@@ -28,6 +29,7 @@ const PAYMENT_CYCLE: PaymentMethod[] = ['CASH', 'CARD', 'INSTAPAY', 'WALLET'];
 
 export default function POS() {
   const { t } = useTranslation('pos');
+  const apiError = useApiError();
   const localizedName = useLocalizedName();
   const session = useSessionStore((s) => s.session);
   const sessionLoading = useSessionStore((s) => s.loading);
@@ -112,8 +114,7 @@ export default function POS() {
         askedWeight = addOrAskWeight(product);
       }
     } catch (err: unknown) {
-      const response = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
-      setBarcodeError(response?.status === 404 ? t('productNotFound') : response?.data?.message ?? t('scanError'));
+      setBarcodeError(apiError(err));
     } finally {
       setBarcode('');
       setScanning(false);
@@ -149,13 +150,12 @@ export default function POS() {
       setDiscount(0);
       setCustomerName('');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? t('saleError'));
+      setError(apiError(err));
     } finally {
       setSubmitting(false);
       refocusBarcode();
     }
-  }, [session, cart, discount, paymentMethod, t, refocusBarcode]);
+  }, [session, cart, discount, paymentMethod, t, refocusBarcode, apiError]);
 
   const cyclePaymentMethod = useCallback(() => {
     setPaymentMethod((current) => {

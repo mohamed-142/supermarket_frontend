@@ -12,6 +12,5 @@
   "fieldNameAr": "الاسم بالعربية",
   "fieldNameEn": "الاسم بالإنجليزية",
   "fieldDescription": "الوصف",
-  "deleteConfirm": "هل تريد حذف الفئة \"{{name}}\"؟",
-  "deleteError": "تعذر حذف الفئة"
+  "deleteConfirm": "هل تريد حذف الفئة \"{{name}}\"؟"
 }

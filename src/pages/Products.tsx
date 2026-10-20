@@ -16,6 +16,8 @@ import { useFormatQuantity } from '../hooks/useFormatQuantity';
 import { useEnumLabels } from '../hooks/useEnumLabels';
 import { useLocalizedName } from '../hooks/useLocalizedName';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
+import { useApiError } from '../hooks/useApiError';
+import ErrorBanner from '../components/ErrorBanner';
 
 const emptyForm: ProductPayload = {
   sku: '', barcode: '', nameAr: '', nameEn: '', description: '',
@@ -25,6 +27,7 @@ const emptyForm: ProductPayload = {
 
 export default function Products() {
   const { t } = useTranslation('products');
+  const apiError = useApiError();
   const { t: tCommon } = useTranslation('common');
   const { formatQuantity } = useFormatQuantity();
   const { unitName } = useEnumLabels();
@@ -35,6 +38,7 @@ export default function Products() {
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [meta, setMeta] = useState(EMPTY_PAGE_META);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<number | undefined>(undefined);
@@ -56,6 +60,7 @@ export default function Products() {
 
   const load = async (p = page, s = size, q = search, cat = categoryFilter) => {
     setLoading(true);
+    setLoadError('');
     try {
       const [pRes, cRes] = await Promise.all([
         api.getAll({ page: p, size: s, search: q || undefined, categoryId: cat }),
@@ -64,6 +69,8 @@ export default function Products() {
       setProducts(pRes.data.data.items);
       setMeta(pRes.data.data.meta);
       setCategories(cRes.data.data.items);
+    } catch (err) {
+      setLoadError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -125,8 +132,7 @@ export default function Products() {
       closeModal();
       load(page, size, search);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -139,9 +145,8 @@ export default function Products() {
       setDeleteTarget(null);
       load(page, size, search);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
-      alert(msg ?? t('deleteError'));
+      alert(apiError(err));
     }
   };
 
@@ -188,6 +193,7 @@ export default function Products() {
         </select>
       </div>
 
+      {loadError && <ErrorBanner message={loadError} onRetry={() => load()} />}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />

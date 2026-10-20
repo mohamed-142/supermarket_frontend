@@ -6,9 +6,12 @@ import * as productsApi from '../api/products';
 import * as categoriesApi from '../api/categories';
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
+import ErrorBanner from '../components/ErrorBanner';
+import { useApiError } from '../hooks/useApiError';
 
 export default function Dashboard() {
   const { t } = useTranslation('dashboard');
+  const apiError = useApiError();
   const { formatCurrency, localizeDigits } = useFormatCurrency();
   const { formatTime } = useFormatDate();
   const user = useAuthStore((s) => s.user);
@@ -16,6 +19,7 @@ export default function Dashboard() {
   const [productCount, setProductCount] = useState(0);
   const [categoryCount, setCategoryCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const load = async () => {
@@ -26,12 +30,14 @@ export default function Dashboard() {
         ]);
         setProductCount(prodRes.data.data.meta.totalElements);
         setCategoryCount(catRes.data.data.meta.totalElements);
+      } catch (err) {
+        setLoadError(apiError(err));
       } finally {
         setLoading(false);
       }
     };
     void load();
-  }, []);
+  }, [apiError]);
 
   const stats = [
     {
@@ -75,6 +81,7 @@ export default function Dashboard() {
         <p className="text-gray-500 mt-1">{t('subtitle')}</p>
       </div>
 
+      {loadError && <ErrorBanner message={loadError} onRetry={() => window.location.reload()} />}
       {loading ? (
         <div className="flex items-center justify-center h-40">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />

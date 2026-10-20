@@ -4,12 +4,16 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/auth';
 import * as authApi from '../api/auth';
 import LanguageToggle from '../components/LanguageToggle';
+import { takeSignedOutNotice } from '../api/client';
+import { useApiError } from '../hooks/useApiError';
 
 export default function Login() {
   const { t } = useTranslation('auth');
+  const apiError = useApiError();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [signedOut] = useState(takeSignedOutNotice);
   const [loading, setLoading] = useState(false);
   const { login } = useAuthStore();
   const navigate = useNavigate();
@@ -23,8 +27,8 @@ export default function Login() {
       const user = res.data.data;
       login(user);
       navigate(user.role === 'CASHIER' ? '/pos' : '/');
-    } catch {
-      setError(t('invalidCredentials'));
+    } catch (err) {
+      setError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -72,6 +76,9 @@ export default function Login() {
             />
           </div>
 
+          {signedOut && !error && (
+            <p className="text-base text-amber-800 bg-amber-50 px-4 py-2 rounded-lg">{t('signedOut')}</p>
+          )}
           {error && (
             <p className="text-base text-red-600 bg-red-50 px-4 py-2 rounded-lg">{error}</p>
           )}

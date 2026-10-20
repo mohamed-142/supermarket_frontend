@@ -8,9 +8,12 @@ import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
 import Pagination from '../components/Pagination';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
+import ErrorBanner from '../components/ErrorBanner';
+import { useApiError } from '../hooks/useApiError';
 
 export default function Sessions() {
   const { t } = useTranslation('sessions');
+  const apiError = useApiError();
   const { formatCurrency, localizeDigits } = useFormatCurrency();
   const { formatTime, formatDateTime } = useFormatDate();
   const user = useAuthStore((s) => s.user);
@@ -19,16 +22,20 @@ export default function Sessions() {
   const [sessions, setSessions] = useState<CashierSessionResponse[]>([]);
   const [meta, setMeta] = useState(EMPTY_PAGE_META);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
 
   const load = async (p = page, s = size) => {
     if (user?.role !== 'ADMIN') { setLoading(false); return; }
     setLoading(true);
+    setLoadError('');
     try {
       const res = await api.getAll({ page: p, size: s });
       setSessions(res.data.data.items);
       setMeta(res.data.data.meta);
+    } catch (err) {
+      setLoadError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -69,7 +76,8 @@ export default function Sessions() {
 
       {user?.role === 'ADMIN' && (
         <>
-          {loading ? (
+          {loadError && <ErrorBanner message={loadError} onRetry={() => load()} />}
+      {loading ? (
             <div className="flex justify-center py-20">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
             </div>

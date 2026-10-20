@@ -24,6 +24,5 @@
   "changePassword": "تغيير كلمة المرور",
   "changingPassword": "جاري الحفظ…",
   "creating": "جاري الإنشاء…",
-  "deleteConfirm": "هل تريد حذف الموظف \"{{username}}\"؟",
-  "deleteError": "تعذر حذف الموظف"
+  "deleteConfirm": "هل تريد حذف الموظف \"{{username}}\"؟"
 }

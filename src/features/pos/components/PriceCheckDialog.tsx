@@ -5,6 +5,7 @@ import type { ProductResponse } from '../../../types';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
 import { useLocalizedName } from '../../../hooks/useLocalizedName';
+import { useApiError } from '../../../hooks/useApiError';
 import Modal from '../../../components/Modal';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
  */
 export default function PriceCheckDialog({ onClose }: Props) {
   const { t } = useTranslation('pos');
+  const apiError = useApiError();
   const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
   const { formatCurrency } = useFormatCurrency();
@@ -41,8 +43,8 @@ export default function PriceCheckDialog({ onClose }: Props) {
     try {
       const res = await productsApi.getByBarcode(trimmed);
       setResult(res.data.data);
-    } catch {
-      setError(t('productNotFound'));
+    } catch (err) {
+      setError(apiError(err));
     } finally {
       loadingRef.current = false;
       setValue('');

@@ -24,6 +24,5 @@
   "changePassword": "Change Password",
   "changingPassword": "Saving…",
   "creating": "Creating…",
-  "deleteConfirm": "Delete employee \"{{username}}\"?",
-  "deleteError": "Could not delete employee"
+  "deleteConfirm": "Delete employee \"{{username}}\"?"
 }

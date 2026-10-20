@@ -12,9 +12,8 @@
   "barcodeLabel": "مسح الباركود",
   "barcodePlaceholder": "امسح أو أدخل الباركود ثم اضغط Enter…",
   "barcodeAdd": "إضافة",
-  "productNotFound": "المنتج غير موجود",
-  "productInactive": "المنتج غير نشط",
-  "insufficientStock": "المخزون غير كافٍ للمنتج {{name}}",
+  "productInactive": "هذا المنتج معطل. اطلب من المدير تفعيله قبل بيعه",
+  "insufficientStock": "المخزون غير كافٍ للمنتج {{name}}. قلّل الكمية أو استلم مخزونًا إضافيًا أولًا",
   "scanAdded": "تمت الإضافة: {{name}}",
   "colProduct": "المنتج",
   "colBarcode": "الباركود",
@@ -36,9 +35,8 @@
   "checkout": "الدفع — {{total}} ج",
   "processing": "جاري المعالجة…",
   "clearCart": "مسح السلة",
-  "noSessionError": "لا توجد جلسة نشطة. افتح جلسة أولاً.",
-  "emptyCartError": "السلة فارغة.",
-  "saleError": "فشل في معالجة عملية البيع",
+  "noSessionError": "ليست لديك جلسة مفتوحة. افتح جلسة أولًا",
+  "emptyCartError": "السلة فارغة. امسح منتجًا أو ابحث عنه أولًا",
   "receiptPreview": "معاينة الإيصال",
   "receiptStoreName": "سوبر ماركت POS",
   "receiptStoreTagline": "وجهتك للتسوق اليومي",
@@ -90,6 +88,5 @@
   "close": "إغلاق",
   "enterWeightTitle": "أدخل الوزن — {{name}}",
   "quantityInvalid": "أدخل كمية صحيحة (حتى ٣ منازل عشرية، وأرقام صحيحة للأصناف التي تباع بالقطعة)",
-  "manualWeightBadge": "يدوي",
-  "scanError": "تعذرت قراءة هذا الكود"
+  "manualWeightBadge": "يدوي"
 }

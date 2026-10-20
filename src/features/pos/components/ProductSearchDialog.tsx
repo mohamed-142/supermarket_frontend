@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../../../components/Modal';
 import * as productsApi from '../../../api/products';
@@ -8,6 +8,8 @@ import { useKeyboardShortcuts } from '../../../hooks/useKeyboardShortcuts';
 import { useFormatQuantity } from '../../../hooks/useFormatQuantity';
 import { useLocalizedName } from '../../../hooks/useLocalizedName';
 import { POS_SHORTCUTS } from '../posShortcuts';
+import ErrorBanner from '../../../components/ErrorBanner';
+import { useApiError } from '../../../hooks/useApiError';
 
 interface Props {
   onSelect: (product: ProductResponse) => void;
@@ -16,27 +18,31 @@ interface Props {
 
 export default function ProductSearchDialog({ onSelect, onClose }: Props) {
   const { t } = useTranslation('pos');
+  const apiError = useApiError();
   const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
   const { formatCurrency } = useFormatCurrency();
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState<ProductResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [highlighted, setHighlighted] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const fetchProducts = (search: string) => {
+  const fetchProducts = useCallback((search: string) => {
     setLoading(true);
+    setLoadError('');
     productsApi.getAll({ search: search || undefined, activeOnly: true, size: 25 })
       .then((res) => { setProducts(res.data.data.items); setHighlighted(0); })
+      .catch((err) => setLoadError(apiError(err)))
       .finally(() => setLoading(false));
-  };
+  }, [apiError]);
 
   useEffect(() => {
     inputRef.current?.focus();
     fetchProducts('');
-  }, []);
+  }, [fetchProducts]);
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
@@ -71,6 +77,8 @@ export default function ProductSearchDialog({ onSelect, onClose }: Props) {
         <div className="mt-3 max-h-80 overflow-y-auto divide-y divide-gray-100 border border-gray-100 rounded-lg">
           {loading ? (
             <p className="p-4 text-base text-gray-400 text-center">{t('loading')}</p>
+          ) : loadError ? (
+            <div className="p-4"><ErrorBanner message={loadError} onRetry={() => fetchProducts(query)} /></div>
           ) : products.length === 0 ? (
             <p className="p-4 text-base text-gray-400 text-center">{t('noProductsFound')}</p>
           ) : (

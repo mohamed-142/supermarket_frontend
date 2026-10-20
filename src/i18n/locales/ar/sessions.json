@@ -24,7 +24,5 @@
   "statusClosed": "مغلقة",
   "opening": "جاري الفتح…",
   "closing": "جاري الإغلاق…",
-  "openError": "تعذر فتح الجلسة",
-  "closeError": "تعذر إغلاق الجلسة",
   "closingCashRequired": "يرجى إدخال قيمة نقدية الإغلاق"
 }

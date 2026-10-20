@@ -9,9 +9,11 @@ import LanguageToggle from './LanguageToggle';
 import Modal from './Modal';
 import { useEnumLabels } from '../hooks/useEnumLabels';
 import * as sessionsApi from '../api/sessions';
+import { useApiError } from '../hooks/useApiError';
 
 export default function Layout() {
   const { t } = useTranslation('layout');
+  const apiError = useApiError();
   const { t: ts } = useTranslation('sessions');
   const { roleName } = useEnumLabels();
   const { user, logout } = useAuthStore();
@@ -45,8 +47,7 @@ export default function Layout() {
       setModal(null);
       void fetchActive();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? ts('openError'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -66,8 +67,7 @@ export default function Layout() {
       setModal(null);
       void fetchActive();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? ts('closeError'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }

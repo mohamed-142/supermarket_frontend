@@ -10,6 +10,8 @@ import * as api from '../api/employees';
 import type { EmployeeResponse } from '../types';
 import { useEnumLabels } from '../hooks/useEnumLabels';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
+import { useApiError } from '../hooks/useApiError';
+import ErrorBanner from '../components/ErrorBanner';
 
 interface CreateForm { username: string; password: string; fullName: string; role: 'ADMIN' | 'CASHIER' }
 interface EditForm { fullName: string; role: 'ADMIN' | 'CASHIER' }
@@ -20,6 +22,7 @@ const emptyPassword: PasswordForm = { currentPassword: '', newPassword: '', conf
 
 export default function Employees() {
   const { t } = useTranslation('employees');
+  const apiError = useApiError();
   const { t: tCommon } = useTranslation('common');
   const { roleName } = useEnumLabels();
   const { localizeDigits } = useFormatCurrency();
@@ -29,6 +32,7 @@ export default function Employees() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [modal, setModal] = useState<'create' | 'edit' | 'password' | null>(null);
   const [selected, setSelected] = useState<EmployeeResponse | null>(null);
   const [createForm, setCreateForm] = useState<CreateForm>(emptyCreate);
@@ -40,10 +44,13 @@ export default function Employees() {
 
   const load = async (p = page, s = size) => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await api.getAll({ page: p, size: s });
       setEmployees(res.data.data.items);
       setMeta(res.data.data.meta);
+    } catch (err) {
+      setLoadError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -78,8 +85,7 @@ export default function Employees() {
       closeModal();
       load(page, size);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -95,8 +101,7 @@ export default function Employees() {
       closeModal();
       load(page, size);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -115,8 +120,7 @@ export default function Employees() {
       await api.changePassword(selected.id, passwordForm.currentPassword, passwordForm.newPassword);
       closeModal();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -129,9 +133,8 @@ export default function Employees() {
       setDeleteTarget(null);
       load(page, size);
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
-      alert(msg ?? t('deleteError'));
+      alert(apiError(err));
     }
   };
 
@@ -153,6 +156,7 @@ export default function Employees() {
         </button>
       </div>
 
+      {loadError && <ErrorBanner message={loadError} onRetry={() => load()} />}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />

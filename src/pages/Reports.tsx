@@ -10,6 +10,7 @@ import type {
 import { useFormatCurrency } from '../hooks/useFormatCurrency';
 import { useFormatDate } from '../hooks/useFormatDate';
 import { useLocalizedName } from '../hooks/useLocalizedName';
+import { useApiError } from '../hooks/useApiError';
 
 type Tab = 'sales' | 'products' | 'low-stock' | 'sessions';
 
@@ -18,6 +19,7 @@ const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
 
 export default function Reports() {
   const { t } = useTranslation('reports');
+  const apiError = useApiError();
   const localizedName = useLocalizedName();
   const { formatCurrency, localizeDigits } = useFormatCurrency();
   const { formatDateTime } = useFormatDate();
@@ -50,8 +52,7 @@ export default function Reports() {
         setSessions(res.data.data);
       }
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? 'Failed to load report');
+      setError(apiError(err));
     } finally {
       setLoading(false);
     }

@@ -12,6 +12,7 @@ import { useFormatDate } from '../../hooks/useFormatDate';
 import { useEnumLabels } from '../../hooks/useEnumLabels';
 import { isFractionalUnit } from '../../utils/quantity';
 import { ADJUSTMENT_TYPES, isIncoming, previewStockAfter } from '../../utils/stockMovement';
+import { useApiError } from '../../hooks/useApiError';
 
 type Tab = 'receive' | 'adjust' | 'history';
 
@@ -29,13 +30,10 @@ interface Props {
   onChanged: () => void;
 }
 
-function apiMessage(err: unknown): string | undefined {
-  return (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-}
-
 /** G2: the only place stock changes by hand. Receive goods, adjust with a reason, or read the history. */
 export default function StockDialog({ product, onClose, onChanged }: Props) {
   const { t } = useTranslation('stock');
+  const apiError = useApiError();
   const { t: tCommon } = useTranslation('common');
   const localizedName = useLocalizedName();
   const { formatQuantity } = useFormatQuantity();
@@ -84,7 +82,7 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
       setMovements(res.data.data.items);
       setMeta(res.data.data.meta);
     } catch (err) {
-      setError(apiMessage(err) ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setHistoryLoading(false);
     }
@@ -105,7 +103,7 @@ export default function StockDialog({ product, onClose, onChanged }: Props) {
       onChanged();
       onClose();
     } catch (err) {
-      setError(apiMessage(err) ?? tCommon('error'));
+      setError(apiError(err));
       setSaving(false);
     }
   };

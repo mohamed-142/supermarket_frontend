@@ -10,6 +10,8 @@ import Pagination from '../components/Pagination';
 import * as api from '../api/categories';
 import type { CategoryResponse } from '../types';
 import { DEFAULT_PAGE_SIZE, EMPTY_PAGE_META } from '../constants/pagination';
+import { useApiError } from '../hooks/useApiError';
+import ErrorBanner from '../components/ErrorBanner';
 
 interface FormState {
   nameAr: string;
@@ -21,6 +23,7 @@ const empty: FormState = { nameAr: '', nameEn: '', description: '' };
 
 export default function Categories() {
   const { t } = useTranslation('categories');
+  const apiError = useApiError();
   const { t: tCommon } = useTranslation('common');
   const { localizeDigits } = useFormatCurrency();
   const { formatDate } = useFormatDate();
@@ -30,6 +33,7 @@ export default function Categories() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [modal, setModal] = useState<'create' | 'edit' | null>(null);
   const [selected, setSelected] = useState<CategoryResponse | null>(null);
   const [form, setForm] = useState<FormState>(empty);
@@ -39,10 +43,13 @@ export default function Categories() {
 
   const load = async (p = page, s = size) => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await api.getAll({ page: p, size: s });
       setCategories(res.data.data.items);
       setMeta(res.data.data.meta);
+    } catch (err) {
+      setLoadError(apiError(err));
     } finally {
       setLoading(false);
     }
@@ -75,8 +82,7 @@ export default function Categories() {
       closeModal();
       load();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(msg ?? tCommon('error'));
+      setError(apiError(err));
     } finally {
       setSaving(false);
     }
@@ -89,9 +95,8 @@ export default function Categories() {
       setDeleteTarget(null);
       load();
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
       setDeleteTarget(null);
-      alert(msg ?? t('deleteError'));
+      alert(apiError(err));
     }
   };
 
@@ -110,6 +115,7 @@ export default function Categories() {
         </button>
       </div>
 
+      {loadError && <ErrorBanner message={loadError} onRetry={() => load()} />}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />

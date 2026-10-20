@@ -10,7 +10,6 @@
   "print": "Print",
   "loading": "Loading…",
   "noData": "No data found",
-  "error": "An error occurred",
   "id": "ID",
   "name": "Name",
   "description": "Description",
@@ -65,5 +64,12 @@
     "ADJUSTMENT_OUT": "Adjustment out",
     "DAMAGE": "Damaged",
     "EXPIRED": "Expired"
-  }
+  },
+  "errors": {
+    "network": "Can't reach the server. Check the network cable or Wi-Fi, then try again",
+    "timeout": "The server took too long to answer. Wait a moment and try again",
+    "server": "The server is not responding. Wait a moment and try again; if it keeps happening tell an administrator",
+    "unknown": "Something went wrong. Try again; if it keeps happening tell an administrator"
+  },
+  "tryAgain": "Try again"
 }

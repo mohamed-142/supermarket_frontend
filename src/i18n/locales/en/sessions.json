@@ -24,7 +24,5 @@
   "statusClosed": "Closed",
   "opening": "Opening…",
   "closing": "Closing…",
-  "openError": "Could not open session",
-  "closeError": "Could not close session",
   "closingCashRequired": "Please enter the closing cash amount"
 }

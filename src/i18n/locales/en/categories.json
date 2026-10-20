@@ -12,6 +12,5 @@
   "fieldNameAr": "Arabic name",
   "fieldNameEn": "English name",
   "fieldDescription": "Description",
-  "deleteConfirm": "Delete category \"{{name}}\"?",
-  "deleteError": "Could not delete category"
+  "deleteConfirm": "Delete category \"{{name}}\"?"
 }
