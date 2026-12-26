@@ -1,73 +1,55 @@
-# React + TypeScript + Vite
+# Supermarket Management System - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0EA5E9?logo=tailwindcss&logoColor=white)
 
-Currently, two official plugins are available:
+Web app for running a supermarket, from the cashier screen to stock, suppliers, and reports.
+It works fully in Arabic and English, including right-to-left layout.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+This is a personal project and it is still in development.
+The API is in [supermarket_backend](https://github.com/mohamed-142/supermarket_backend).
 
-## React Compiler
+## Screenshots
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Cashier screen (English) | Cashier screen (Arabic) |
+| :---: | :---: |
+| ![Cashier screen in English](docs/screenshots/pos-english.png) | ![Cashier screen in Arabic](docs/screenshots/pos-arabic.png) |
+| **Products (English)** | **Products (Arabic)** |
+| ![Products in English](docs/screenshots/products.png) | ![Products in Arabic](docs/screenshots/products-arabic.png) |
+| **Deliveries** | **Sales report** |
+| ![Deliveries from suppliers](docs/screenshots/deliveries.png) | ![Sales report](docs/screenshots/sales-report.png) |
 
-## Expanding the ESLint configuration
+The screenshots use sample data.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Features
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Cashier screen:** barcode input, held sales, discounts, price check, and four payment methods. The main actions have keyboard shortcuts.
+- **Goods sold by weight:** scan a label from an in-store scale or type the weight.
+- **Stock:** products, categories, low-stock warnings, and the history of every stock change.
+- **Suppliers and deliveries:** record what arrived, with photos of the invoice.
+- **Customers:** addresses and account balance.
+- **Reports:** sales, products, purchases, low stock, and cashier sessions.
+- **Roles:** cashiers and admins see different screens.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Tech
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+React 19, TypeScript, Vite, Tailwind CSS, Zustand, React Router, Axios, i18next, Vitest
+
+## Run it
+
+Start the [backend](https://github.com/mohamed-142/supermarket_backend) first, on port 8080. Then:
+
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Tests
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm test
 ```
